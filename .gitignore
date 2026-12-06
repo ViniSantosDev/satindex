@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Node.js
+node_modules/
+
+# OCR - gerado pelo setup-ocr.sh
+src/main/resources/static/ocr/
+
+# Segurança
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
