@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SatIndex Brasil
 MVP público de conversão BRL/sats, observações de preços e comparação com IPCA. Não realiza transações, não recebe seed nem exige login.
 
@@ -42,3 +43,7 @@ Pacotes por funcionalidade: `market/api` (HTTP), `market/application` (caso de u
 O frontend usa ES Modules nativos em `static/js`: `services` para câmera, OCR e mercado; `domain` para parser; `features` para conversor, captura, notas e histórico; `shared` para funções comuns. Sem framework ou bundler adicional. A persistência das notas e da cesta continua encapsulada nas respectivas features e usa as chaves anteriores de LocalStorage. CSP permite `blob:` apenas nas diretivas necessárias à prévia e aos workers; Permissions-Policy restringe câmera à própria origem e desativa microfone. 
 
 Validação: `npm test` e `npm run check` com Node 22; os testes simulam a API de câmera, não utilizam hardware real. O pipeline CI e Docker executam os testes de frontend. Teste manual recomendado: permissão negada, cancelamento durante solicitação, captura e nova captura, envio de arquivo, OCR de nota real, navegação e reabertura. Não foi compilado o backend nem realizado teste real de webcam/OCR no ambiente de autoria. Para utilizar OCR sem Docker, execute `sh setup-ocr.sh` antes de `gradle bootRun`.
+=======
+# satindex
+₿ Aplicação open-source para monitoramento do poder de compra em reais e satoshis, utilizando OCR de notas fiscais, cotações históricas do Bitcoin e indicadores de inflação.
+>>>>>>> 1fdb8e9da42f7094a71ea1d10adb7900c865758a
