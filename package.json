@@ -1,0 +1,13 @@
+{
+  "name": "satindex-brasil",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test frontend-tests/*.test.js",
+    "check": "find src/main/resources/static/js -name '*.js' -exec node --check {} +"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
