@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
 import java.security.MessageDigest
@@ -39,7 +40,7 @@ class ReceiptService(
             rs.getLong("version"), items)
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(owner: ReceiptOwner, cursor: UUID?, limit: Int): ReceiptPage {
         val ownerId = ownerId(owner) ?: return ReceiptPage(emptyList(), null)
         val query = "SELECT * FROM receipts WHERE owner_id = ?" +

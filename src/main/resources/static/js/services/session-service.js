@@ -10,5 +10,5 @@ export async function refreshSession() {
         session = next;
         document.dispatchEvent(new CustomEvent('session-changed', { detail: next }));
     }
-    return next;
+    return session ?? next;
 }

@@ -944,6 +944,7 @@ import { bindCapture } from './receipt-capture.js';
             if (!data.every(goodReceipt)) throw new Error('Dados da conta inválidos.');
             receipts = data.map(enrich);
             cloudReady = true;
+            newReceiptId = null;
             renderHistory();
             $('syncStatus').textContent = 'Novas notas e alterações serão salvas na sua conta.';
         } catch {
