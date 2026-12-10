@@ -1,3 +1,4 @@
+import { updateBasket } from './fixed-basket.js';
 import { compareProducts, validComparison } from '../domain/product-comparison.js';
 
 import {
@@ -616,6 +617,7 @@ import { bindCapture } from './receipt-capture.js';
         // A comparação não deve impedir a exibição das notas.
         try {
             compare();
+            updateBasket(receipts);
         } catch (error) {
             console.error(
                 '[Receipt] Falha na comparação:',
