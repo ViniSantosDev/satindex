@@ -1,3 +1,4 @@
+import { updatePair } from './receipt-pair.js';
 import { updateBasket } from './fixed-basket.js';
 import { compareProducts, validComparison } from '../domain/product-comparison.js';
 
@@ -618,6 +619,7 @@ import { bindCapture } from './receipt-capture.js';
         try {
             compare();
             updateBasket(receipts);
+            updatePair(receipts);
         } catch (error) {
             console.error(
                 '[Receipt] Falha na comparação:',

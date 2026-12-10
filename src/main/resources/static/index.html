@@ -48,6 +48,14 @@
   <button id="previousReceipts" type="button">Anterior</button>
   <button id="nextReceipts" type="button">Próxima</button>
 </nav>
+<details id="pairComparison"><summary>Comparar duas compras</summary>
+  <p>Escolha a compra de referência e a nota que fornecerá os preços para a comparação.</p>
+  <div class="fields"><label>Compra de referência<select id="pairBase"></select></label>
+  <label>Compra para comparar<select id="pairOther"></select></label></div>
+  <p id="pairSummary" role="status"></p>
+  <div id="pairBreakdown" hidden><div class="scroll"><table><thead><tr><th>Produto</th><th>Quantidade de referência</th><th>Na referência</th><th>Aos preços da outra nota</th><th>Diferença</th></tr></thead><tbody id="pairRows"></tbody></table></div></div>
+  <p id="pairExclusive"></p>
+</details>
 <details class="backup"><summary>Backup das notas</summary><div class="backup-actions"><button id="exportReceipts">Exportar JSON</button><label class="file-action">Restaurar JSON<input id="importReceipts" type="file" accept="application/json,.json"></label><button id="recoverReceipts" type="button" hidden>Recuperar histórico anterior</button></div><p id="backupNotice" role="status"></p></details></section>
 <section id="comparar-precos"><h2>Comparar preços</h2>
 <div class="fields"><label>Comparar compras de<input id="compareFrom" type="date"></label>
