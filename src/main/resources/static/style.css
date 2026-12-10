@@ -108,3 +108,16 @@ input, select { max-width: 100%; }
 @media (max-width: 480px) {
   .backup-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
+
+.history-plot { position: relative; margin-top: 12px; }
+.history-plot canvas { display: block; margin: 0; cursor: crosshair; touch-action: pan-y; }
+#historyMarker {
+  position: absolute;
+  top: 6.67%;
+  bottom: 11.67%;
+  border-left: 1px dashed var(--muted);
+  pointer-events: none;
+}
+#historyInspector { padding: 12px 0; }
+#historyDay { width: 100%; accent-color: var(--accent); }
+#historyReading { font-variant-numeric: tabular-nums; }
