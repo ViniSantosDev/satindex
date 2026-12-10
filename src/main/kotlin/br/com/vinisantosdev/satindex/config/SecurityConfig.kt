@@ -20,6 +20,8 @@ class SecurityConfig {
                     HttpMethod.GET,
                     "/",
                     "/index.html",
+                    "/ajuda.html",
+                    "/api/support",
                     "/favicon.ico",
                     "/js/**",
                     "/app.js",
