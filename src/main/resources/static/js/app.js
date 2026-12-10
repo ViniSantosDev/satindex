@@ -9,3 +9,8 @@ import('./features/price-history.js').catch(error => {
 });
 
 import('./features/account.js');
+
+const mobileNav = document.getElementById('mobileNav');
+mobileNav.addEventListener('click', event => {
+  if (event.target.closest('a')) mobileNav.hidePopover();
+});
