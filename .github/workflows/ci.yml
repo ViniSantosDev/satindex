@@ -5,6 +5,18 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: satindex_test
+          POSTGRES_USER: satindex
+          POSTGRES_PASSWORD: test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U satindex -d satindex_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -15,6 +27,10 @@ jobs:
         with:
           gradle-version: '8.14'
       - run: gradle --no-daemon test bootJar
+        env:
+          SATINDEX_TEST_DB_URL: jdbc:postgresql://localhost:5432/satindex_test
+          DATABASE_USERNAME: satindex
+          DATABASE_PASSWORD: test-password
       - uses: actions/setup-node@v4
         with:
           node-version: 22
