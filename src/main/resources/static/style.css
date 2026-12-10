@@ -18,3 +18,152 @@ textarea{font:inherit;background:var(--bg);color:inherit;border:1px solid var(--
 .tools summary small{margin-left:8px}
 .guide li{margin-top:8px}
 @media(max-width:700px){.intro{grid-template-columns:minmax(0,1fr);gap:16px}.tools{padding:12px}.tools section{padding:12px}}
+
+/* Identidade e hierarquia da área de compras */
+:root {
+  --bg: #131914;
+  --panel: #1a231e;
+  --line: #39483d;
+  --muted: #bac7bc;
+  --accent: #ecbb78;
+}
+body {
+  background: radial-gradient(ellipse 65% 520px at 84% 0%, #26382a, transparent), var(--bg);
+  color: #f5f4ea;
+  line-height: 1.5;
+}
+header { justify-content: flex-start; }
+header > .muted { margin-left: auto; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: inherit; font-size: 21px; letter-spacing: -.04em; }
+.brand b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--accent); color: var(--bg); }
+.brand small { font-size: 13px; font-weight: 500; letter-spacing: normal; }
+.intro { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 5vw, 70px); margin: clamp(30px, 5vw, 64px) 0; }
+h1, h2 { text-wrap: balance; }
+h1 { margin: 0; font: 500 clamp(2.4rem, 5.5vw, 4.6rem)/1.02 Georgia, serif; letter-spacing: -.05em; }
+h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); letter-spacing: -.025em; }
+.intro > div > p { color: var(--muted); max-width: 46ch; font-size: 1.08rem; }
+.example { background: #e6ecdb; color: #19271e; border: none; padding: clamp(18px, 3vw, 32px); transform: rotate(-1deg); border-radius: 4px; box-shadow: 5px 7px 0 #344939; }
+.example h2 { font: 600 1.35rem Georgia, serif; }
+.example th, .example small { color: #405447; }
+.example td, .example th { border-color: #aebba9; padding-block: 10px; }
+.example p { margin-top: 16px; }
+table { font-variant-numeric: tabular-nums; }
+section { padding: clamp(16px, 3vw, 32px); border-radius: 16px; scroll-margin-top: 16px; }
+#registrar-compra { border-top: 3px solid var(--accent); }
+#receiptCaptureControls, #receiptParseControls { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
+#receiptParseControls button, .backup .fields { margin-top: 12px; }
+#receiptDate { max-width: 17rem; }
+.actions a, button, summary { min-height: 44px; }
+summary { cursor: pointer; padding-block: 10px; }
+button { color: #e5ebdf; }
+#saveReceipt, #scanReceipt, #takePhoto { background: var(--accent); color: var(--bg); font-weight: 700; }
+button:hover:enabled, .actions a:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+:focus-visible { outline: 3px solid #f4c481; outline-offset: 3px; }
+.backup { border-top: 1px solid var(--line); margin-top: 20px; }
+input, select { max-width: 100%; }
+@media (max-width: 700px) {
+  .intro { grid-template-columns: minmax(0, 1fr); }
+  .example { transform: none; }
+  header > .muted { display: none; }
+  #account { margin-left: auto; }
+  .fields > label { min-width: 0; }
+  .tools summary small { display: block; margin: 0; }
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-block: 12px;
+}
+.backup-actions > button, .backup-actions > .file-action {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: #e5ebdf;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.file-action { position: relative; }
+.file-action input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-action:focus-within { outline: 3px solid #f4c481; outline-offset: 3px; }
+.file-action:hover { border-color: var(--accent); }
+.file-action:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+@media (max-width: 480px) {
+  .backup-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+
+.history-plot { position: relative; margin-top: 12px; }
+.history-plot canvas { display: block; margin: 0; cursor: crosshair; touch-action: pan-y; }
+#historyMarker {
+  position: absolute;
+  top: 6.67%;
+  bottom: 11.67%;
+  border-left: 1px dashed var(--muted);
+  pointer-events: none;
+}
+#historyInspector { padding: 12px 0; }
+#historyDay { width: 100%; accent-color: var(--accent); }
+#historyReading { font-variant-numeric: tabular-nums; }
+
+.site-header { align-items: center; justify-content: space-between; }
+#signIn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 24px;
+  background: #f1f4eb;
+  color: #19271e;
+  text-decoration: none;
+  font-weight: 650;
+}
+#signIn:hover { background: white; }
+
+#sideNav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: min(340px, 86vw);
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  padding: 24px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  color: inherit;
+}
+#sideNav[open] { display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+#sideNav::backdrop { background: rgb(5 12 8 / 65%); }
+body:has(#sideNav[open]) { overflow: hidden; }
+.drawer-heading { display: flex; align-items: center; justify-content: space-between; }
+.drawer-heading h2 { margin: 0; }
+#closeNav { min-width: 44px; }
+#sideNav nav { display: grid; border-top: 1px solid var(--line); padding-top: 12px; }
+#sideNav nav a { padding: 12px; color: inherit; border-radius: 8px; text-decoration: none; }
+#sideNav nav a:hover, #sideNav nav a:focus-visible { background: var(--bg); color: var(--accent); }
+#sideNav #account { margin: auto 0 0; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  #sideNav[open] { animation: drawer-in 180ms ease-out; }
+  @keyframes drawer-in { from { transform: translateX(-100%); } }
+}
+
+.example .example-link { color: #255538; }
+#eduResult { border-left: 3px solid var(--accent); padding: 8px 14px; font-weight: 600; }

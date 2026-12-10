@@ -1,16 +1,23 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SatIndex Brasil</title><link rel="stylesheet" href="/style.css"><script type="module" src="/js/app.js"></script></head><body><main><header><span class="brand">₿ SATINDEX / BRASIL</span><span class="muted">Poder de compra • BRL / BTC</span><div id="account" hidden>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SatIndex Brasil</title><link rel="stylesheet" href="/style.css"><script type="module" src="/js/app.js"></script></head><body><main><header class="site-header"><span class="brand"><b aria-hidden="true">₿</b> SatIndex <small>Brasil</small></span>
+  <button id="openNav" type="button" aria-haspopup="dialog" aria-controls="sideNav"><span aria-hidden="true">☰</span> Menu</button>
+</header>
+<dialog id="sideNav" aria-labelledby="navTitle">
+  <div class="drawer-heading"><h2 id="navTitle">Menu</h2><button id="closeNav" aria-label="Fechar menu" autofocus>✕</button></div>
+  <nav aria-label="Navegação principal">
+    <a href="#registrar-compra">Registrar compra</a>
+    <a href="#minhas-notas">Minhas notas</a>
+    <a href="#comparar-precos">Comparar preços</a>
+    <a href="#entender-inflacao">Entender a inflação</a>
+  </nav>
+  <div id="account" hidden>
   <a id="signIn" href="/oauth2/authorization/google">Entrar com Google</a>
   <button id="signOut" type="button" hidden>Sair da conta</button>
-</div></header><p id="accountStatus" role="status" hidden></p>
-<h1>Quanto mudou o preço das suas compras?</h1>
+</div><p id="accountStatus" role="status" hidden></p></dialog>
 <div class="intro">
   <div>
+    <h1>Quanto mudou o preço das suas compras?</h1>
     <p>Registre suas notas de supermercado e acompanhe o preço dos produtos em reais e satoshis.</p>
-    <nav class="actions" aria-label="Ações de compras">
-      <a class="primary-action" href="#registrar-compra">Registrar compra</a>
-      <a href="#minhas-notas">Minhas notas</a>
-      <a href="#comparar-precos">Comparar preços</a>
-    </nav>
+    <div class="actions"><a class="primary-action" href="#registrar-compra">Registrar compra</a></div>
     <details class="guide"><summary>Como registrar minha primeira nota?</summary>
       <ol><li>Fotografe a nota, envie a imagem ou cole o texto da compra.</li>
       <li>Confira a data, as quantidades e os preços com desconto. Confirme para salvar neste navegador.</li>
@@ -23,17 +30,12 @@
       <tbody><tr><th>01/04</th><td>R$ 20</td><td>10.000</td></tr>
       <tr><th>01/05</th><td>R$ 22</td><td>8.800</td></tr></tbody></table>
     <p><strong>+10% em reais</strong> e <strong>−12% em sats</strong></p>
+    <p>Ou seja, em maio faltaram R$ 2 para quem levou os mesmos R$ 20 ao mercado. Em bitcoin, o pacote custou 1.200 sats a menos porque cada sat passou a valer mais reais.</p>
     <small>BTC a R$ 200 mil em abril e R$ 250 mil em maio.</small>
+    <p><a href="#entender-inflacao" class="example-link">Experimentar com outro produto</a></p>
   </aside>
 </div>
-<details class="tools"><summary>Ferramentas <small>Conversor, cesta manual e gráfico</small></summary>
-<section class="metrics"><article><small>Bitcoin / BRL</small><strong id="quote">—</strong><small id="status" role="status">Buscando dados…</small></article><article><small>IPCA · últimos 12 meses publicados</small><strong id="ipca">—</strong><small id="ipcaDate">Banco Central</small></article><article><small>R$ 100 em sats</small><strong id="hundred">—</strong><small>Conversão pela cotação disponível</small></article></section>
-<section><h2>Conversor</h2><div class="fields"><label>Reais (R$)<input id="brl" type="number" min="0" step="0.01" value="100"></label><label>Satoshis<input id="sats" type="number" min="0" step="1"></label></div></section>
-<section><h2>Minha cesta de preços</h2><p class="muted">Registre o mesmo item e a mesma quantidade em datas diferentes. Seus dados ficam apenas neste navegador.</p><form id="itemForm" class="fields"><label>Item<input id="name" maxlength="80" required placeholder="Ex.: Mercado mensal"></label><label>Preço em reais<input id="price" type="number" min="0.01" max="100000000" step="0.01" required></label><label>Data da observação<input id="date" type="date" required></label><label>Tipo<select id="kind"><option value="expense">Despesa</option><option value="income">Renda</option></select></label><button>Registrar preço</button></form><p id="notice" role="status"></p><div class="scroll"><table><thead><tr><th>Item / tipo</th><th>Último preço</th><th>Sats hoje</th><th>Variação BRL</th><th>Variação sats*</th><th></th></tr></thead><tbody id="items"></tbody></table></div><small>* Comparação entre primeira e última observação, usando as cotações históricas disponíveis.</small></section>
-<section><div class="fields"><h2>Histórico do item</h2><label>Selecionar item<select id="selected"></select></label></div><p class="muted">Linha laranja: custo em sats com o último preço em reais constante (simulação). Pontos azuis: observações reais cadastradas.</p><canvas id="chart" width="1000" height="300" aria-label="Histórico do custo em sats" role="img"></canvas><div class="scroll"><table><thead><tr><th>Data</th><th>Preço observado</th><th>Sats na data (aprox.)</th><th></th></tr></thead><tbody id="observations"></tbody></table></div></section>
-<section><h2>Backup da cesta manual</h2><button id="export">Exportar backup JSON</button> <label class="import">Importar backup<input id="import" type="file" accept="application/json,.json"></label><p class="muted">O IPCA é uma referência oficial. A inflação pessoal exige observações comparáveis; a valorização do BTC não é, isoladamente, uma medida de inflação.</p></section>
-</details>
-<section id="registrar-compra"><h2 id="receiptEditorTitle">Importar nota de supermercado</h2><div id="receiptCaptureControls"><p class="muted">OCR local em português. A foto não é enviada ao servidor. Confira os itens antes de salvar.</p><p class="muted">O SatIndex nunca pede seed, chave privada, conexão de carteira ou envio de backup ao suporte. Use exemplos fictícios ao <a href="https://github.com/ViniSantosDev/satindex/issues">pedir ajuda no GitHub</a>.</p><div class="fields"><button type="button" id="openCamera">Abrir câmera</button><label>Enviar imagem<input id="receiptPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="scanReceipt" disabled>Ler foto</button></div><div id="cameraPanel" hidden><video id="cameraVideo" autoplay playsinline muted aria-label="Prévia da câmera"></video><div class="fields"><button type="button" id="takePhoto" disabled>Capturar foto</button><button type="button" id="cancelCamera">Cancelar câmera</button></div></div><div id="photoPanel" hidden><img id="photoPreview" alt="Prévia da nota fiscal"><div class="fields"><button type="button" id="retakePhoto">Tirar outra foto</button><button type="button" id="discardPhoto">Descartar foto</button></div></div></div><label>Data da compra<input id="receiptDate" type="date"></label><p id="receiptStatus" role="status">Inicializando módulo de notas…</p><div id="receiptParseControls"><label>Texto extraído (ou cole o texto da nota)<textarea id="receiptText" rows="5" maxlength="50000"></textarea></label><button id="parseReceipt">Identificar itens</button></div> <button id="addReceiptRow">Adicionar linha</button><div class="scroll"><table><thead><tr><th>Produto / embalagem</th><th>Qtd.</th><th>Total líquido R$</th><th>Preço unitário</th><th>Sats / unidade</th><th>Dados para comparação</th><th></th></tr></thead><tbody id="receiptRows"></tbody></table></div><p id="receiptTotal"></p><button id="saveReceipt">Confirmar e salvar histórico</button> <button type="button" id="cancelReceiptEdit" hidden>Cancelar edição</button><p class="muted">Use o mesmo nome e embalagem para comparar compras. Descontos devem estar incluídos no total líquido.</p></section>
+<section id="registrar-compra"><h2 id="receiptEditorTitle">Importar nota de supermercado</h2><div id="receiptCaptureControls"><p class="muted">OCR local em português. A foto não é enviada ao servidor. Confira os itens antes de salvar.</p><p class="muted">O SatIndex nunca pede seed, chave privada, conexão de carteira ou envio de backup ao suporte. <a href="/ajuda.html" target="_blank" rel="noopener">Ajuda com a nota (abre em outra aba)</a>.</p><div class="fields"><button type="button" id="openCamera">Abrir câmera</button><label>Enviar imagem<input id="receiptPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label></div><div id="cameraPanel" hidden><video id="cameraVideo" autoplay playsinline muted aria-label="Prévia da câmera"></video><div class="fields"><button type="button" id="takePhoto" disabled>Capturar foto</button><button type="button" id="cancelCamera">Cancelar câmera</button></div></div><div id="photoPanel" hidden><img id="photoPreview" alt="Prévia da nota fiscal"><div class="fields"><button type="button" id="scanReceipt" disabled>Ler foto</button><button type="button" id="retakePhoto">Tirar outra foto</button><button type="button" id="discardPhoto">Descartar foto</button></div></div></div><label>Data da compra<input id="receiptDate" type="date"></label><p id="receiptStatus" role="status">Inicializando módulo de notas…</p><div id="receiptParseControls"><label>Texto extraído (ou cole o texto da nota)<textarea id="receiptText" rows="5" maxlength="50000"></textarea></label><button id="parseReceipt">Identificar itens</button></div> <div class="scroll"><table><thead><tr><th>Produto / embalagem</th><th>Qtd.</th><th>Total líquido R$</th><th>Preço unitário</th><th>Sats / unidade</th><th>Dados para comparação</th><th></th></tr></thead><tbody id="receiptRows"></tbody></table></div><button id="addReceiptRow">Adicionar linha</button><p id="receiptTotal"></p><button id="saveReceipt">Confirmar e salvar histórico</button> <button type="button" id="cancelReceiptEdit" hidden>Cancelar edição</button><p class="muted">Use o mesmo nome e embalagem para comparar compras. Descontos devem estar incluídos no total líquido.</p></section>
 <section id="minhas-notas"><h2>Minhas notas</h2>
 <div id="receiptSourceControls" class="fields" hidden>
 <label>Histórico<select id="receiptSource"><option value="local">Neste navegador</option><option value="account">Minha conta</option></select></label>
@@ -50,7 +52,7 @@
   <button id="previousReceipts" type="button">Anterior</button>
   <button id="nextReceipts" type="button">Próxima</button>
 </nav>
-<button id="exportReceipts">Exportar notas JSON</button> <label>Restaurar notas JSON<input id="importReceipts" type="file" accept="application/json,.json"></label></section>
+<details class="backup"><summary>Backup das notas</summary><div class="backup-actions"><button id="exportReceipts">Exportar JSON</button><label class="file-action">Restaurar JSON<input id="importReceipts" type="file" accept="application/json,.json"></label><button id="recoverReceipts" type="button" hidden>Recuperar histórico anterior</button></div><p id="backupNotice" role="status"></p></details></section>
 <section id="comparar-precos"><h2>Comparar preços</h2>
 <div class="fields"><label>Comparar compras de<input id="compareFrom" type="date"></label>
 <label>Até a data<input id="compareTo" type="date"></label></div>
@@ -64,4 +66,36 @@
 <div class="scroll"><table><thead><tr><th>Produto</th><th>Quantidade fixa</th><th></th></tr></thead><tbody id="basketRows"></tbody></table></div>
 <div class="fields"><label>Mês-base<input id="basketBase" type="month"></label><label>Mês final<input id="basketEnd" type="month"></label></div>
 <div id="basketResult" role="status"></div></section>
-<footer>Fontes: <a href="https://www.coingecko.com/" rel="noopener noreferrer">CoinGecko</a> · <a href="https://www.bcb.gov.br/" rel="noopener noreferrer">Banco Central do Brasil</a> · Sem custódia ou transações.</footer></main></body></html>
+<section id="entender-inflacao">
+  <h2>Entender a inflação</h2>
+  <p>Imagine que a mesma lista de mercado passou de R$ 100 para R$ 110. Com a mesma nota de R$ 100, agora falta dinheiro para levar tudo.</p>
+  <p>Quando os preços sobem de forma generalizada, há inflação. Se o ritmo da alta cai de 10% para 5%, os preços ainda sobem, só que mais devagar. Quando o nível geral de preços cai, há deflação.</p>
+  <h3>E o produto que você quer comprar?</h3>
+  <p>Escolha um exemplo fictício ou use seus preços. Compare a mesma quantidade, modelo e condição. Para imóveis, considere também a localização e a metragem.</p>
+  <div class="fields">
+    <label>Produto<select id="eduProduct">
+      <option data-before="20" data-after="22">Café de 500 g</option>
+      <option data-before="300000" data-after="330000">Casa de 70 m²</option>
+      <option data-before="50000" data-after="47500">Carro popular usado</option>
+      <option data-before="5000" data-after="4500">iPhone de 128 GB</option>
+      <option value="custom">Meu produto</option>
+    </select></label>
+    <label id="eduNameLabel" hidden>Nome do produto<input id="eduName" maxlength="80"></label>
+    <label>Preço anterior (R$)<input id="eduBefore" type="number" min="0.01" max="1000000000000" step="0.01" value="20" required></label>
+    <label>Preço posterior (R$)<input id="eduAfter" type="number" min="0.01" max="1000000000000" step="0.01" value="22" required></label>
+  </div>
+  <p id="eduResult" role="status"></p>
+  <small>Essa comparação conta a história de um produto. Para acompanhar a inflação do país, o IPCA reúne preços de muitos bens e serviços consumidos pelas famílias.</small>
+</section>
+<details class="tools"><summary>Ferramentas <small>Conversor, cesta manual e gráfico</small></summary>
+<section class="metrics"><article><small>Bitcoin / BRL</small><strong id="quote">—</strong><small id="status" role="status">Buscando dados…</small></article><article><small>IPCA · últimos 12 meses publicados</small><strong id="ipca">—</strong><small id="ipcaDate">Banco Central</small></article><article><small>R$ 100 em sats</small><strong id="hundred">—</strong><small>Conversão pela cotação disponível</small></article></section>
+<section><h2>Conversor</h2><div class="fields"><label>Reais (R$)<input id="brl" type="number" min="0" step="0.01" value="100"></label><label>Satoshis<input id="sats" type="number" min="0" step="1"></label></div></section>
+<section><h2>Minha cesta de preços</h2><p class="muted">Registre o mesmo item e a mesma quantidade em datas diferentes. Seus dados ficam apenas neste navegador.</p><form id="itemForm" class="fields"><label>Item<input id="name" maxlength="80" required placeholder="Ex.: Mercado mensal"></label><label>Preço em reais<input id="price" type="number" min="0.01" max="100000000" step="0.01" required></label><label>Data da observação<input id="date" type="date" required></label><label>Tipo<select id="kind"><option value="expense">Despesa</option><option value="income">Renda</option></select></label><button>Registrar preço</button></form><p id="notice" role="status"></p><div class="scroll"><table><thead><tr><th>Item / tipo</th><th>Último preço</th><th>Sats hoje</th><th>Variação BRL</th><th>Variação sats*</th><th></th></tr></thead><tbody id="items"></tbody></table></div><small>* Comparação entre primeira e última observação, usando as cotações históricas disponíveis.</small></section>
+<section><div class="fields"><h2>Histórico do item</h2><label>Selecionar item<select id="selected"></select></label></div><p class="muted">Linha laranja: custo em sats com o último preço em reais constante (simulação). Pontos azuis: observações reais cadastradas.</p><div class="history-plot"><canvas id="chart" width="1000" height="300" aria-label="Histórico do custo em sats" role="img"></canvas><span id="historyMarker" hidden aria-hidden="true"></span></div>
+<div id="historyInspector" hidden>
+  <label>Consultar data no gráfico<input id="historyDay" type="range" min="0" step="1"></label>
+  <output id="historyReading" for="historyDay"></output>
+</div><div class="scroll"><table><thead><tr><th>Data</th><th>Preço observado</th><th>Sats na data (aprox.)</th><th></th></tr></thead><tbody id="observations"></tbody></table></div></section>
+<section><h2>Backup da cesta manual</h2><div class="backup-actions"><button id="export">Exportar JSON</button><label class="file-action">Importar JSON<input id="import" type="file" accept="application/json,.json"></label></div><p class="muted">O IPCA é uma referência oficial. A inflação pessoal exige observações comparáveis; a valorização do BTC não é, isoladamente, uma medida de inflação.</p></section>
+</details>
+<footer><a href="/ajuda.html">Ajuda e contato</a> · Fontes: <a href="https://www.coingecko.com/" rel="noopener noreferrer">CoinGecko</a> · <a href="https://www.bcb.gov.br/" rel="noopener noreferrer">Banco Central do Brasil</a> · Sem custódia ou transações.</footer></main></body></html>
