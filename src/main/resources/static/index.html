@@ -30,7 +30,7 @@
       <tbody><tr><th>01/04</th><td>R$ 20</td><td>10.000</td></tr>
       <tr><th>01/05</th><td>R$ 22</td><td>8.800</td></tr></tbody></table>
     <p><strong>+10% em reais</strong> e <strong>−12% em sats</strong></p>
-    <p>Ou seja, em maio faltaram R$ 2 para quem levou os mesmos R$ 20 ao mercado. Em bitcoin, o pacote custou 1.200 sats a menos porque cada sat passou a valer mais reais.</p>
+    <p><strong>Neste exemplo, o bitcoin foi uma reserva de valor melhor que o real.</strong> Em abril, R$ 20 ou 10.000 sats compravam o mesmo café. Em maio, faltaram R$ 2 para quem guardou reais. Quem guardou sats comprou o café e ficou com 1.200 sats.</p>
     <small>BTC a R$ 200 mil em abril e R$ 250 mil em maio.</small>
     <p><a href="#entender-inflacao" class="example-link">Experimentar com outro produto</a></p>
   </aside>
@@ -89,6 +89,13 @@
     <label>Preço posterior (R$)<input id="eduAfter" type="number" min="0.01" max="1000000000000" step="0.01" value="22" required></label>
   </div>
   <p id="eduResult" role="status"></p>
+  <h3>Qual foi a melhor reserva de valor para essa compra?</h3>
+  <p>Imagine guardar o preço inicial do produto em reais ou converter esse mesmo valor em bitcoin. Ajuste as cotações fictícias para comparar o que cada saldo compra no fim do período. A simulação considera reais sem rendimento e conversão sem taxas.</p>
+  <div class="fields">
+    <label>Preço inicial de 1 BTC (R$)<input id="eduBtcStart" type="number" required min="0.01" max="1000000000000" step="0.01" value="200000"></label>
+    <label>Preço final de 1 BTC (R$)<input id="eduBtcEnd" type="number" required min="0.01" max="1000000000000" step="0.01" value="250000"></label>
+  </div>
+  <p id="eduReserve" role="status"></p>
   <small>Essa comparação conta a história de um produto. Para acompanhar a inflação do país, o IPCA reúne preços de muitos bens e serviços consumidos pelas famílias.</small>
 </section>
 <details class="tools"><summary>Ferramentas <small>Conversor, cesta manual e gráfico</small></summary>
