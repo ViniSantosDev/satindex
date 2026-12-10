@@ -20,3 +20,5 @@ drawer.addEventListener('click', event => {
   if (event.clientX < bounds.left || event.clientX > bounds.right ||
       event.clientY < bounds.top || event.clientY > bounds.bottom) drawer.close();
 });
+
+import './features/education.js';

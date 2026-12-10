@@ -164,3 +164,6 @@ body:has(#sideNav[open]) { overflow: hidden; }
   #sideNav[open] { animation: drawer-in 180ms ease-out; }
   @keyframes drawer-in { from { transform: translateX(-100%); } }
 }
+
+.example .example-link { color: #255538; }
+#eduResult { border-left: 3px solid var(--accent); padding: 8px 14px; font-weight: 600; }
