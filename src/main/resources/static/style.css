@@ -18,3 +18,54 @@ textarea{font:inherit;background:var(--bg);color:inherit;border:1px solid var(--
 .tools summary small{margin-left:8px}
 .guide li{margin-top:8px}
 @media(max-width:700px){.intro{grid-template-columns:minmax(0,1fr);gap:16px}.tools{padding:12px}.tools section{padding:12px}}
+
+/* Identidade e hierarquia da área de compras */
+:root {
+  --bg: #131914;
+  --panel: #1a231e;
+  --line: #39483d;
+  --muted: #bac7bc;
+  --accent: #ecbb78;
+}
+body {
+  background: radial-gradient(ellipse 65% 520px at 84% 0%, #26382a, transparent), var(--bg);
+  color: #f5f4ea;
+  line-height: 1.5;
+}
+header { justify-content: flex-start; }
+header > .muted { margin-left: auto; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: inherit; font-size: 21px; letter-spacing: -.04em; }
+.brand b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--accent); color: var(--bg); }
+.brand small { font-size: 13px; font-weight: 500; letter-spacing: normal; }
+.intro { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 5vw, 70px); margin: clamp(30px, 5vw, 64px) 0; }
+h1, h2 { text-wrap: balance; }
+h1 { margin: 0; font: 500 clamp(2.4rem, 5.5vw, 4.6rem)/1.02 Georgia, serif; letter-spacing: -.05em; }
+h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); letter-spacing: -.025em; }
+.intro > div > p { color: var(--muted); max-width: 46ch; font-size: 1.08rem; }
+.example { background: #e6ecdb; color: #19271e; border: none; padding: clamp(18px, 3vw, 32px); transform: rotate(-1deg); border-radius: 4px; box-shadow: 5px 7px 0 #344939; }
+.example h2 { font: 600 1.35rem Georgia, serif; }
+.example th, .example small { color: #405447; }
+.example td, .example th { border-color: #aebba9; padding-block: 10px; }
+.example p { margin-top: 16px; }
+table { font-variant-numeric: tabular-nums; }
+section { padding: clamp(16px, 3vw, 32px); border-radius: 16px; scroll-margin-top: 16px; }
+#registrar-compra { border-top: 3px solid var(--accent); }
+#receiptCaptureControls, #receiptParseControls { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
+#receiptParseControls button, .backup .fields { margin-top: 12px; }
+#receiptDate { max-width: 17rem; }
+.actions a, button, summary { min-height: 44px; }
+summary { cursor: pointer; padding-block: 10px; }
+button { color: #e5ebdf; }
+#saveReceipt, #scanReceipt, #takePhoto { background: var(--accent); color: var(--bg); font-weight: 700; }
+button:hover:enabled, .actions a:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+:focus-visible { outline: 3px solid #f4c481; outline-offset: 3px; }
+.backup { border-top: 1px solid var(--line); margin-top: 20px; }
+input, select { max-width: 100%; }
+@media (max-width: 700px) {
+  .intro { grid-template-columns: minmax(0, 1fr); }
+  .example { transform: none; }
+  header > .muted { display: none; }
+  #account { margin-left: auto; }
+  .fields > label { min-width: 0; }
+  .tools summary small { display: block; margin: 0; }
+}
