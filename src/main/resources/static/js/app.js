@@ -10,7 +10,13 @@ import('./features/price-history.js').catch(error => {
 
 import('./features/account.js');
 
-const mobileNav = document.getElementById('mobileNav');
-mobileNav.addEventListener('click', event => {
-  if (event.target.closest('a')) mobileNav.hidePopover();
+const drawer = document.getElementById('sideNav');
+document.getElementById('openNav').addEventListener('click', () => drawer.showModal());
+document.getElementById('closeNav').addEventListener('click', () => drawer.close());
+drawer.addEventListener('click', event => {
+  if (event.target.closest('nav a')) drawer.close();
+  if (event.target !== drawer) return;
+  const bounds = drawer.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) drawer.close();
 });

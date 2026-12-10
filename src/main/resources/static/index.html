@@ -1,15 +1,17 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SatIndex Brasil</title><link rel="stylesheet" href="/style.css"><script type="module" src="/js/app.js"></script></head><body><main><header class="site-header"><span class="brand"><b aria-hidden="true">₿</b> SatIndex <small>Brasil</small></span>
-  <nav class="section-links" aria-label="Navegação principal"><a href="#registrar-compra">Registrar compra</a>
-      <a href="#minhas-notas">Minhas notas</a>
-      <a href="#comparar-precos">Comparar preços</a></nav>
-  <button class="nav-toggle" type="button" popovertarget="mobileNav">☰ Menu</button>
-  <nav id="mobileNav" popover aria-label="Navegação principal"><a href="#registrar-compra">Registrar compra</a>
-      <a href="#minhas-notas">Minhas notas</a>
-      <a href="#comparar-precos">Comparar preços</a></nav>
+  <button id="openNav" type="button" aria-haspopup="dialog" aria-controls="sideNav"><span aria-hidden="true">☰</span> Menu</button>
+</header>
+<dialog id="sideNav" aria-labelledby="navTitle">
+  <div class="drawer-heading"><h2 id="navTitle">Menu</h2><button id="closeNav" aria-label="Fechar menu" autofocus>✕</button></div>
+  <nav aria-label="Navegação principal">
+    <a href="#registrar-compra">Registrar compra</a>
+    <a href="#minhas-notas">Minhas notas</a>
+    <a href="#comparar-precos">Comparar preços</a>
+  </nav>
   <div id="account" hidden>
   <a id="signIn" href="/oauth2/authorization/google">Entrar com Google</a>
   <button id="signOut" type="button" hidden>Sair da conta</button>
-</div></header><p id="accountStatus" role="status" hidden></p>
+</div><p id="accountStatus" role="status" hidden></p></dialog>
 <div class="intro">
   <div>
     <h1>Quanto mudou o preço das suas compras?</h1>
