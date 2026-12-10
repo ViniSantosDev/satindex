@@ -3,9 +3,9 @@
 
 ## Acesso e suporte
 
-Use o [SatIndex no endereço oficial](https://satindex.onrender.com/). Para dúvidas e erros, abra uma [issue no GitHub](https://github.com/ViniSantosDev/satindex/issues).
+Use o [SatIndex no endereço oficial](https://satindex.onrender.com/). Acesse [Ajuda e contato](https://satindex.onrender.com/ajuda.html) para dúvidas e erros. Issues no GitHub continuam disponíveis para colaboradores técnicos.
 
-O SatIndex nunca pede seed, chave privada, conexão de carteira ou envio de backup ao suporte. As issues são públicas. Para relatar um problema, use uma nota fictícia ou um exemplo sem dados pessoais ou de compra reais.
+O SatIndex nunca pede seed, chave privada, conexão de carteira ou envio de backup ao suporte. Para ativar o contato na página de ajuda, defina `SUPPORT_EMAIL` no Render com uma caixa de suporte monitorada e faça o deploy. O endereço será público. Sem essa variável, a página oferece as orientações de autoatendimento. Para relatar um problema, use uma nota fictícia ou um exemplo sem dados pessoais ou de compra reais.
 
 ## Login opcional com Google
 
