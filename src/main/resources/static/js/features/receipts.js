@@ -684,7 +684,7 @@ import { bindCapture } from './receipt-capture.js';
 
         onScan: async image => {
             if (busy) return;
-
+            const context = sourceGeneration;
             setBusy(true);
 
             try {
@@ -693,6 +693,7 @@ import { bindCapture } from './receipt-capture.js';
                     status
                 );
 
+                if (context !== sourceGeneration) return;
                 $('receiptText').value = text.slice(
                     0, 50000
                 );
@@ -700,6 +701,7 @@ import { bindCapture } from './receipt-capture.js';
                 parse();
 
             } catch (error) {
+                if (context !== sourceGeneration) return;
                 console.error('[OCR]', error);
 
                 status(
@@ -708,7 +710,7 @@ import { bindCapture } from './receipt-capture.js';
                 );
 
             } finally {
-                setBusy(false);
+                if (context === sourceGeneration) setBusy(false);
             }
         }
     });
@@ -990,7 +992,6 @@ import { bindCapture } from './receipt-capture.js';
         }
         setBusy(false);
         // Invalida respostas de consultas iniciadas por outra sessão.
-        busy = false;
         useSource(nextKey ? 'account' : 'local');
     }
 

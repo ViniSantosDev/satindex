@@ -35,6 +35,9 @@ function refresh() {
     });
 }
 window.addEventListener('pageshow', refresh);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+});
 refresh();
 if (new URLSearchParams(location.search).get('login') === 'failed') {
     notice('A entrada com Google não foi concluída.');
