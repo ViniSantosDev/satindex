@@ -1,3 +1,4 @@
+import { compareProducts, validComparison } from '../domain/product-comparison.js';
 
 import {
     $, money, today, sats, fmt,
@@ -48,7 +49,7 @@ import { bindCapture } from './receipt-capture.js';
         item.qty <= 1e6 &&
         Number.isFinite(item.total) &&
         item.total > 0 &&
-        item.total <= 1e8;
+        item.total <= 1e8 && validComparison(item);
 
     const goodReceipt = receipt =>
         receipt &&
@@ -387,6 +388,44 @@ import { bindCapture } from './receipt-capture.js';
             cell(tr, '');
             cell(tr, '');
 
+            const fields = document.createElement('details');
+            const summary = document.createElement('summary');
+            summary.textContent = 'Produto e embalagem';
+            fields.append(summary);
+            const product = document.createElement('input');
+            product.maxLength = 80;
+            product.value = item.product || '';
+            product.oninput = () => { item.product = product.value; };
+            const unit = document.createElement('select');
+            for (const value of ['', 'kg', 'g', 'L', 'mL', 'un']) {
+                unit.add(new Option(value || 'Sem medida', value));
+            }
+            unit.value = item.unit || '';
+            const size = document.createElement('input');
+            size.type = 'number';
+            size.className = 'pack-size';
+            size.step = 'any';
+            size.min = '0';
+            size.value = item.packSize ?? '';
+            size.disabled = !unit.value;
+            unit.onchange = () => {
+                item.unit = unit.value;
+                size.disabled = !item.unit;
+                size.value = item.unit ? size.value || '1' : '';
+                item.packSize = item.unit ? Number(size.value) : null;
+                totals();
+            };
+            size.oninput = () => { item.packSize = Number(size.value); totals(); };
+            for (const [caption, control] of [
+                ['Nome comum do produto', product],
+                ['Unidade da embalagem', unit],
+                ['Conteúdo por embalagem', size]
+            ]) {
+                const label = document.createElement('label');
+                label.append(caption, control);
+                fields.append(label);
+            }
+            cell(tr, '').append(fields);
             button(cell(tr, ''), 'Remover', () => {
                 if (busy) return;
 
@@ -405,37 +444,15 @@ import { bindCapture } from './receipt-capture.js';
     // ========================================
 
     function compare() {
-        const groups = new Map();
-
-        for (const receipt of receipts) {
-            for (const item of receipt.items) {
-                const key = item.name
-                    .toLocaleLowerCase('pt-BR')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-
-                if (!groups.has(key)) {
-                    groups.set(key, []);
-                }
-
-                groups.get(key).push({
-                    name: item.name,
-                    date: receipt.date,
-                    price: item.total / item.qty,
-                    btcPrice: receipt.btcPrice
-                });
-            }
-        }
-
+        const from = $('compareFrom').value;
+        const to = $('compareTo').value;
+        const groups = compareProducts(receipts, from, to);
         const host = $('receiptCompare');
-
         host.replaceChildren();
-
+        $('compareStatus').textContent = from && to && from > to
+            ? 'Confira a ordem das datas.'
+            : groups.size ? '' : 'Nenhuma compra neste período.';
         for (const list of groups.values()) {
-            list.sort(
-                (a, b) => a.date.localeCompare(b.date)
-            );
-
             const first = list[0];
             const last = list.at(-1);
 
@@ -451,9 +468,16 @@ import { bindCapture } from './receipt-capture.js';
                 last.btcPrice
             );
 
-            cell(tr, last.name);
-            cell(tr, money(first.price));
-            cell(tr, money(last.price));
+            cell(tr, last.name + ' / ' + last.unit);
+            for (const point of [first, last]) {
+                const td = cell(tr, point.date.split('-').reverse().join('/'));
+                const price = document.createElement('div');
+                price.textContent = money(point.price) + ' · ' +
+                    formatSats(calculateSats(point.price, point.btcPrice));
+                const rate = document.createElement('small');
+                rate.textContent = point.btcPrice ? 'BTC: ' + money(point.btcPrice) : 'Sem cotação na data';
+                td.append(price, rate);
+            }
 
             cell(
                 tr,
@@ -496,7 +520,7 @@ import { bindCapture } from './receipt-capture.js';
         if (busy || edit) return;
         if (!$('cameraPanel').hidden) $('cancelCamera').click();
         edit = { receipt, previousDraft: draft, previousDate: $('receiptDate').value };
-        draft = receipt.items.map(({ name, qty, total }) => ({ name, qty, total }));
+        draft = receipt.items.map(item => ({ ...item }));
         $('receiptDate').value = receipt.date;
         updateEditorMode();
         renderDraft();
@@ -634,9 +658,10 @@ import { bindCapture } from './receipt-capture.js';
         $('receiptDate').disabled = value;
 
         $('receiptRows')
-            .querySelectorAll('input, button')
+            .querySelectorAll('input, button, select')
             .forEach(element => {
-                element.disabled = value;
+                element.disabled = value || (element.classList.contains('pack-size') &&
+                    !element.closest('details').querySelector('select').value);
             });
     }
 
@@ -693,15 +718,22 @@ import { bindCapture } from './receipt-capture.js';
             return;
         }
 
+        if (draft.some(item => item.product?.trim() && !item.unit)) {
+            status('Informe a unidade e o conteúdo da embalagem para vincular o nome comum.');
+            return;
+        }
+
         if (draft.length > 200 || !draft.every(good)) {
-            status('Revise nomes, quantidades e preços.');
+            status('Revise nomes, quantidades, preços e conteúdo das embalagens.');
             return;
         }
 
         const items = draft.map(item => ({
             name: item.name.trim(),
             qty: item.qty,
-            total: item.total
+            total: item.total,
+            ...(item.unit ? { unit: item.unit, packSize: item.packSize } : {}),
+            ...(item.product?.trim() ? { product: item.product.trim() } : {})
         }));
 
         const original = edit?.receipt;
@@ -912,6 +944,9 @@ import { bindCapture } from './receipt-capture.js';
     $('previousReceipts').onclick = () => { historyPage--; renderHistoryList(); };
     $('nextReceipts').onclick = () => { historyPage++; renderHistoryList(); };
 
+    for (const id of ['compareFrom', 'compareTo']) {
+        $(id).addEventListener('input', compare);
+    }
     $('exportReceipts').onclick = exportReceipts;
     $('importReceipts').onchange = importReceipts;
 
