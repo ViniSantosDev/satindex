@@ -15,6 +15,9 @@ import { bindCapture } from './receipt-capture.js';
     let receipts = [];
     let draft = [];
     let busy = false;
+    let edit = null;
+    let historyPage = 1;
+    const pageSize = 10;
 
     const quotes = new Map();
     const pending = new Map();
@@ -277,9 +280,10 @@ import { bindCapture } from './receipt-capture.js';
     // ========================================
 
     function totals() {
-        const btcPrice = quote(
-            $('receiptDate').value
-        );
+        const date = $('receiptDate').value;
+        const btcPrice = edit?.receipt.date === date
+            ? edit.receipt.btcPrice ?? quote(date)
+            : quote(date);
 
         for (const tr of $('receiptRows').rows) {
             const item = draft[
@@ -478,13 +482,67 @@ import { bindCapture } from './receipt-capture.js';
     // HISTORICO DE NOTAS
     // ========================================
 
-    function renderHistory() {
+    function updateEditorMode() {
+        const editing = Boolean(edit);
+        $('receiptEditorTitle').textContent = editing ? 'Editar nota' : 'Importar nota de supermercado';
+        $('saveReceipt').textContent = editing ? 'Salvar alterações' : 'Confirmar e salvar histórico';
+        $('cancelReceiptEdit').hidden = !editing;
+        $('receiptCaptureControls').hidden = editing;
+        $('receiptParseControls').hidden = editing;
+        $('importReceipts').disabled = editing;
+    }
+
+    function startEdit(receipt) {
+        if (busy || edit) return;
+        if (!$('cameraPanel').hidden) $('cancelCamera').click();
+        edit = { receipt, previousDraft: draft, previousDate: $('receiptDate').value };
+        draft = receipt.items.map(({ name, qty, total }) => ({ name, qty, total }));
+        $('receiptDate').value = receipt.date;
+        updateEditorMode();
+        renderDraft();
+        renderHistoryList();
+        status('Revise a data e os itens da nota.');
+        $('receiptDate').focus();
+    }
+
+    function finishEdit() {
+        draft = edit.previousDraft;
+        $('receiptDate').value = edit.previousDate;
+        edit = null;
+        updateEditorMode();
+    }
+
+    function normalizeName(value) {
+        return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
+    }
+
+    function renderHistoryList() {
         const host = $('receiptHistory');
 
         host.replaceChildren();
 
-        for (const raw of [...receipts].reverse()) {
-            const receipt = enrich(raw);
+        const query = normalizeName($('receiptSearch').value);
+        const from = $('receiptFrom').value;
+        const to = $('receiptTo').value;
+        const invalidPeriod = from && to && from > to;
+        const matches = receipts.filter(receipt =>
+            (!from || receipt.date >= from) &&
+            (!to || receipt.date <= to) &&
+            (!query || receipt.items.some(item => normalizeName(item.name).includes(query)))
+        ).reverse().sort((a, b) => b.date.localeCompare(a.date));
+
+        const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+        historyPage = Math.max(1, Math.min(historyPage, pages));
+        $('historyPages').hidden = pages === 1;
+        $('previousReceipts').disabled = historyPage === 1;
+        $('nextReceipts').disabled = historyPage === pages;
+        $('historyStatus').textContent = invalidPeriod
+            ? 'A data inicial deve ser anterior ou igual à data final.'
+            : matches.length
+                ? `${matches.length} nota(s) · Página ${historyPage} de ${pages}`
+                : 'Nenhuma nota encontrada.';
+        const offset = (historyPage - 1) * pageSize;
+        for (const receipt of matches.slice(offset, offset + pageSize)) {
 
             const details = document.createElement('details');
             const summary = document.createElement('summary');
@@ -500,7 +558,6 @@ import { bindCapture } from './receipt-capture.js';
                 ' · ' + money(receipt.totalBrl) +
                 ' · ' + formatSats(receipt.totalSats);
 
-            details.open = true;
             details.append(summary);
 
             const quotation = document.createElement('p');
@@ -525,9 +582,13 @@ import { bindCapture } from './receipt-capture.js';
                 details.append(p);
             }
 
+            if (!edit) button(details, 'Editar nota', () => startEdit(receipt));
             host.append(details);
         }
+    }
 
+    function renderHistory() {
+        renderHistoryList();
         // A comparação não deve impedir a exibição das notas.
         try {
             compare();
@@ -632,7 +693,7 @@ import { bindCapture } from './receipt-capture.js';
             return;
         }
 
-        if (!draft.every(good)) {
+        if (draft.length > 200 || !draft.every(good)) {
             status('Revise nomes, quantidades e preços.');
             return;
         }
@@ -643,7 +704,9 @@ import { bindCapture } from './receipt-capture.js';
             total: item.total
         }));
 
+        const original = edit?.receipt;
         const duplicate = receipts.some(receipt =>
+            receipt !== original &&
             signature(receipt.date, receipt.items) ===
             signature(date, items)
         );
@@ -655,10 +718,7 @@ import { bindCapture } from './receipt-capture.js';
                 'Nota já salva. Confira o histórico abaixo.'
             );
 
-            $('receiptHistory').scrollIntoView({
-                behavior: 'smooth'
-            });
-
+            if (!original) $('receiptHistory').scrollIntoView({ behavior: 'smooth' });
             return;
         }
 
@@ -669,30 +729,34 @@ import { bindCapture } from './receipt-capture.js';
         try {
             status('Consultando cotação histórica...');
 
-            const btcPrice = await loadQuote(date);
+            const btcPrice = original?.date === date && original.btcPrice != null
+                ? original.btcPrice
+                : await loadQuote(date);
+            const receipt = {
+                ...(original ?? { id: crypto.randomUUID(), createdAt: new Date().toISOString() }),
+                date, items, btcPrice
+            };
+            const next = original
+                ? receipts.map(existing => existing === original ? receipt : existing)
+                : [...receipts, receipt];
 
-            const receipt = enrich({
-                id: crypto.randomUUID(),
-                date,
-                items,
-                btcPrice,
-                createdAt: new Date().toISOString()
-            });
-
-            if (!persist([...receipts, receipt])) {
+            if (!persist(next)) {
                 return;
             }
 
             saved = true;
 
-            draft = [];
-
-            $('receiptText').value = '';
+            if (original) {
+                finishEdit();
+            } else {
+                draft = [];
+                $('receiptText').value = '';
+            }
 
             renderDraft();
             renderHistory();
 
-            if (typeof capture?.clear === 'function') {
+            if (!original && typeof capture?.clear === 'function') {
                 try {
                     capture.clear();
                 } catch (error) {
@@ -784,6 +848,7 @@ import { bindCapture } from './receipt-capture.js';
                 throw new Error('Backup inválido');
             }
 
+            if (busy || edit) return;
             if (
                 confirm('Substituir histórico de notas?') &&
                 persist(data)
@@ -830,6 +895,23 @@ import { bindCapture } from './receipt-capture.js';
 
     $('parseReceipt').onclick = parse;
     $('saveReceipt').onclick = saveReceipt;
+    $('cancelReceiptEdit').onclick = () => {
+        if (busy || !edit) return;
+        finishEdit();
+        renderDraft();
+        renderHistoryList();
+        status('Edição cancelada.');
+    };
+
+    for (const id of ['receiptSearch', 'receiptFrom', 'receiptTo']) {
+        $(id).addEventListener('input', () => {
+            historyPage = 1;
+            renderHistoryList();
+        });
+    }
+    $('previousReceipts').onclick = () => { historyPage--; renderHistoryList(); };
+    $('nextReceipts').onclick = () => { historyPage++; renderHistoryList(); };
+
     $('exportReceipts').onclick = exportReceipts;
     $('importReceipts').onchange = importReceipts;
 
