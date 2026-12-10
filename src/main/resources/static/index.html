@@ -40,6 +40,11 @@
 <div id="receiptSourceControls" class="fields" hidden>
 <label>Histórico<select id="receiptSource"><option value="local">Neste navegador</option><option value="account">Minha conta</option></select></label>
 <button id="refreshReceipts" type="button">Atualizar notas da conta</button></div>
+<div id="migrationControls" class="backup-actions" hidden>
+  <button type="button" id="migrateLocal">Copiar notas deste navegador para a conta</button>
+  <label class="file-action">Importar JSON para a conta<input id="migrateFile" type="file" accept="application/json,.json"></label>
+  <p id="migrationStatus" role="status"></p>
+</div>
 <p id="syncStatus" role="status"></p>
 <div class="fields">
   <label>Buscar produto<input id="receiptSearch" type="search"></label>

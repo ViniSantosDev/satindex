@@ -26,7 +26,7 @@ Para ativar a sincronização, disponibilize um banco PostgreSQL e configure no 
 
 Mantenha as credenciais Google já configuradas e faça o deploy. O usuário do banco precisa de permissão para criar as tabelas. Flyway aplica a migration de notas e itens na inicialização. O perfil `google` isolado continua permitindo login com histórico local.
 
-Após login, “Minha conta” passa a salvar e carregar as notas da conta. “Neste navegador” permite consultar os registros anteriores. Fotos e OCR permanecem no dispositivo. A importação de JSON funciona no histórico local. A migração das notas antigas para a conta é a issue #7.
+Após login, “Minha conta” passa a salvar e carregar as notas da conta. “Neste navegador” permite consultar os registros anteriores. Fotos e OCR permanecem no dispositivo. Em “Minha conta”, copie as notas deste navegador ou selecione um backup JSON. Confira a quantidade antes de confirmar. Falhas preservam o histórico local. Repetir a cópia usa os mesmos identificadores. Uma nota divergente na conta interrompe a importação sem sobrescrevê-la.
 
 A conta usa a combinação de emissor e identificador do Google para identificar o proprietário. As notas da conta ficam em memória na página e no banco. Atualize o histórico da conta para buscar alterações feitas em outro dispositivo. O conteúdo salvo no navegador continua acessível no mesmo perfil local ao sair da conta.
 
