@@ -7,6 +7,7 @@
     <a href="#registrar-compra">Registrar compra</a>
     <a href="#minhas-notas">Minhas notas</a>
     <a href="#comparar-precos">Comparar preços</a>
+    <a href="#entender-inflacao">Entender a inflação</a>
   </nav>
   <div id="account" hidden>
   <a id="signIn" href="/oauth2/authorization/google">Entrar com Google</a>
@@ -29,7 +30,9 @@
       <tbody><tr><th>01/04</th><td>R$ 20</td><td>10.000</td></tr>
       <tr><th>01/05</th><td>R$ 22</td><td>8.800</td></tr></tbody></table>
     <p><strong>+10% em reais</strong> e <strong>−12% em sats</strong></p>
+    <p>Ou seja, em maio faltaram R$ 2 para quem levou os mesmos R$ 20 ao mercado. Em bitcoin, o pacote custou 1.200 sats a menos porque cada sat passou a valer mais reais.</p>
     <small>BTC a R$ 200 mil em abril e R$ 250 mil em maio.</small>
+    <p><a href="#entender-inflacao" class="example-link">Experimentar com outro produto</a></p>
   </aside>
 </div>
 <section id="registrar-compra"><h2 id="receiptEditorTitle">Importar nota de supermercado</h2><div id="receiptCaptureControls"><p class="muted">OCR local em português. A foto não é enviada ao servidor. Confira os itens antes de salvar.</p><p class="muted">O SatIndex nunca pede seed, chave privada, conexão de carteira ou envio de backup ao suporte. <a href="/ajuda.html" target="_blank" rel="noopener">Ajuda com a nota (abre em outra aba)</a>.</p><div class="fields"><button type="button" id="openCamera">Abrir câmera</button><label>Enviar imagem<input id="receiptPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label></div><div id="cameraPanel" hidden><video id="cameraVideo" autoplay playsinline muted aria-label="Prévia da câmera"></video><div class="fields"><button type="button" id="takePhoto" disabled>Capturar foto</button><button type="button" id="cancelCamera">Cancelar câmera</button></div></div><div id="photoPanel" hidden><img id="photoPreview" alt="Prévia da nota fiscal"><div class="fields"><button type="button" id="scanReceipt" disabled>Ler foto</button><button type="button" id="retakePhoto">Tirar outra foto</button><button type="button" id="discardPhoto">Descartar foto</button></div></div></div><label>Data da compra<input id="receiptDate" type="date"></label><p id="receiptStatus" role="status">Inicializando módulo de notas…</p><div id="receiptParseControls"><label>Texto extraído (ou cole o texto da nota)<textarea id="receiptText" rows="5" maxlength="50000"></textarea></label><button id="parseReceipt">Identificar itens</button></div> <div class="scroll"><table><thead><tr><th>Produto / embalagem</th><th>Qtd.</th><th>Total líquido R$</th><th>Preço unitário</th><th>Sats / unidade</th><th>Dados para comparação</th><th></th></tr></thead><tbody id="receiptRows"></tbody></table></div><button id="addReceiptRow">Adicionar linha</button><p id="receiptTotal"></p><button id="saveReceipt">Confirmar e salvar histórico</button> <button type="button" id="cancelReceiptEdit" hidden>Cancelar edição</button><p class="muted">Use o mesmo nome e embalagem para comparar compras. Descontos devem estar incluídos no total líquido.</p></section>
@@ -59,6 +62,27 @@
 <div class="scroll"><table><thead><tr><th>Produto</th><th>Quantidade fixa</th><th></th></tr></thead><tbody id="basketRows"></tbody></table></div>
 <div class="fields"><label>Mês-base<input id="basketBase" type="month"></label><label>Mês final<input id="basketEnd" type="month"></label></div>
 <div id="basketResult" role="status"></div></section>
+<section id="entender-inflacao">
+  <h2>Entender a inflação</h2>
+  <p>Imagine que a mesma lista de mercado passou de R$ 100 para R$ 110. Com a mesma nota de R$ 100, agora falta dinheiro para levar tudo.</p>
+  <p>Quando os preços sobem de forma generalizada, há inflação. Se o ritmo da alta cai de 10% para 5%, os preços ainda sobem, só que mais devagar. Quando o nível geral de preços cai, há deflação.</p>
+  <h3>E o produto que você quer comprar?</h3>
+  <p>Escolha um exemplo fictício ou use seus preços. Compare a mesma quantidade, modelo e condição. Para imóveis, considere também a localização e a metragem.</p>
+  <div class="fields">
+    <label>Produto<select id="eduProduct">
+      <option data-before="20" data-after="22">Café de 500 g</option>
+      <option data-before="300000" data-after="330000">Casa de 70 m²</option>
+      <option data-before="50000" data-after="47500">Carro popular usado</option>
+      <option data-before="5000" data-after="4500">iPhone de 128 GB</option>
+      <option value="custom">Meu produto</option>
+    </select></label>
+    <label id="eduNameLabel" hidden>Nome do produto<input id="eduName" maxlength="80"></label>
+    <label>Preço anterior (R$)<input id="eduBefore" type="number" min="0.01" max="1000000000000" step="0.01" value="20" required></label>
+    <label>Preço posterior (R$)<input id="eduAfter" type="number" min="0.01" max="1000000000000" step="0.01" value="22" required></label>
+  </div>
+  <p id="eduResult" role="status"></p>
+  <small>Essa comparação conta a história de um produto. Para acompanhar a inflação do país, o IPCA reúne preços de muitos bens e serviços consumidos pelas famílias.</small>
+</section>
 <details class="tools"><summary>Ferramentas <small>Conversor, cesta manual e gráfico</small></summary>
 <section class="metrics"><article><small>Bitcoin / BRL</small><strong id="quote">—</strong><small id="status" role="status">Buscando dados…</small></article><article><small>IPCA · últimos 12 meses publicados</small><strong id="ipca">—</strong><small id="ipcaDate">Banco Central</small></article><article><small>R$ 100 em sats</small><strong id="hundred">—</strong><small>Conversão pela cotação disponível</small></article></section>
 <section><h2>Conversor</h2><div class="fields"><label>Reais (R$)<input id="brl" type="number" min="0" step="0.01" value="100"></label><label>Satoshis<input id="sats" type="number" min="0" step="1"></label></div></section>
