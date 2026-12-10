@@ -860,6 +860,57 @@ import { bindCapture } from './receipt-capture.js';
     // IMPORTACAO JSON
     // ========================================
 
+    const recoveryKey = store + '-before-restore';
+    const backupNotice = message => { $('backupNotice').textContent = message; };
+
+    function readBackup(raw) {
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data) || !data.every(goodReceipt)) throw new Error('Backup inválido');
+        return data;
+    }
+
+    function replaceLocalHistory(data) {
+        if (busy || edit) {
+            backupNotice('Conclua a edição ou leitura em andamento antes de restaurar.');
+            return;
+        }
+        let previous;
+        let count;
+        try {
+            previous = localStorage.getItem(store) ?? '[]';
+            count = readBackup(previous).length;
+        } catch {
+            backupNotice('Não foi possível ler o histórico atual para criar a cópia de recuperação.');
+            return;
+        }
+
+        const dates = data.map(note => note.date).sort();
+        const format = date => date.split('-').reverse().join('/');
+        const period = dates.length ? format(dates[0]) + ' a ' + format(dates.at(-1)) : 'sem compras';
+        if (!confirm('Restaurar ' + data.length + ' nota(s) (' + period + ')?' +
+            '\nIsso substituirá ' + count + ' nota(s) neste navegador.')) return;
+
+        try {
+            if ((localStorage.getItem(store) ?? '[]') !== previous) {
+                backupNotice('O histórico mudou em outra aba. Confira novamente antes de restaurar.');
+                return;
+            }
+            localStorage.setItem(recoveryKey, previous);
+        } catch {
+            backupNotice('Não foi possível guardar a cópia de recuperação. O histórico foi preservado.');
+            return;
+        }
+
+        $('recoverReceipts').hidden = false;
+        if (!persist(data)) {
+            backupNotice('Falha ao gravar as notas. O histórico anterior continua disponível.');
+            return;
+        }
+        historyPage = 1;
+        renderHistory();
+        backupNotice('Histórico restaurado. A versão anterior está disponível para recuperação.');
+    }
+
     async function importReceipts(event) {
         if (busy) {
             event.target.value = '';
@@ -873,29 +924,12 @@ import { bindCapture } from './receipt-capture.js';
                 throw new Error('Arquivo inválido');
             }
 
-            const data = JSON.parse(await file.text());
-
-            if (
-                !Array.isArray(data) ||
-                !data.every(goodReceipt)
-            ) {
-                throw new Error('Backup inválido');
-            }
-
-            if (busy || edit) return;
-            if (
-                confirm('Substituir histórico de notas?') &&
-                persist(data)
-            ) {
-                renderHistory();
-
-                status('Notas restauradas.');
-            }
+            replaceLocalHistory(readBackup(await file.text()));
 
         } catch {
             console.error('[Receipt] Falha ao importar backup de notas.');
 
-            status('Backup de notas inválido.');
+            backupNotice('Backup de notas inválido.');
 
         } finally {
             event.target.value = '';
@@ -951,6 +985,18 @@ import { bindCapture } from './receipt-capture.js';
     }
     $('exportReceipts').onclick = exportReceipts;
     $('importReceipts').onchange = importReceipts;
+    try {
+        $('recoverReceipts').hidden = localStorage.getItem(recoveryKey) === null;
+    } catch {
+        backupNotice('Armazenamento local indisponível.');
+    }
+    $('recoverReceipts').onclick = () => {
+        try {
+            replaceLocalHistory(readBackup(localStorage.getItem(recoveryKey)));
+        } catch {
+            backupNotice('Cópia de recuperação indisponível ou inválida.');
+        }
+    };
 
     renderDraft();
     renderHistory();
