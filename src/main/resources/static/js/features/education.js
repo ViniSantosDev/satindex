@@ -7,7 +7,31 @@ const name = $('eduName');
 const result = $('eduResult');
 const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumSignificantDigits: 4 });
 
+const btcStart = $('eduBtcStart');
+const btcEnd = $('eduBtcEnd');
+
+function compareReserves() {
+    const output = $('eduReserve');
+    if (![before, after, btcStart, btcEnd].every(input => input.validity.valid)) {
+        output.textContent = 'Preencha os quatro preços com valores positivos para comparar.';
+        return;
+    }
+    const cash = before.valueAsNumber;
+    const bitcoin = cash * (btcEnd.valueAsNumber / btcStart.valueAsNumber);
+    const balance = value => {
+        const cents = Math.round(value * 100) - Math.round(after.valueAsNumber * 100);
+        if (cents === 0) return 'cobre exatamente a compra';
+        return (cents > 0 ? 'sobram ' : 'faltam ') + money(Math.abs(cents) / 100);
+    };
+    let conclusion = 'Os dois saldos têm o mesmo poder de compra neste cenário.';
+    if (btcEnd.valueAsNumber > btcStart.valueAsNumber) conclusion = 'Neste cenário, o bitcoin foi a melhor reserva de valor para essa compra.';
+    if (btcEnd.valueAsNumber < btcStart.valueAsNumber) conclusion = 'Neste cenário, guardar reais preservou mais poder de compra.';
+    output.textContent = conclusion + ' Com reais: ' + balance(cash) + '. Com bitcoin, o saldo final equivale a ' +
+        money(bitcoin) + ': ' + balance(bitcoin) + '.';
+}
+
 function compare() {
+    compareReserves();
     if (!before.validity.valid || !after.validity.valid) {
         result.textContent = 'Informe dois preços positivos em reais, com até duas casas decimais.';
         return;
@@ -33,5 +57,5 @@ product.addEventListener('change', () => {
     after.value = option.dataset.after ?? '';
     compare();
 });
-for (const input of [before, after, name]) input.addEventListener('input', compare);
+for (const input of [before, after, name, btcStart, btcEnd]) input.addEventListener('input', compare);
 compare();
