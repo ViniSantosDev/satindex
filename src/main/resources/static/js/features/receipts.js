@@ -1,3 +1,5 @@
+import { session } from '../services/session-service.js';
+import { listAccountReceipts, saveAccountReceipt } from '../services/receipt-sync.js';
 import { updateBasket } from './fixed-basket.js';
 import { compareProducts, validComparison } from '../domain/product-comparison.js';
 
@@ -18,6 +20,11 @@ import { bindCapture } from './receipt-capture.js';
     let draft = [];
     let busy = false;
     let edit = null;
+    let accountKey = null;
+    let cloudMode = false;
+    let cloudReady = false;
+    let sourceGeneration = 0;
+    let newReceiptId = null;
     let historyPage = 1;
     const pageSize = 10;
 
@@ -507,18 +514,25 @@ import { bindCapture } from './receipt-capture.js';
     // HISTORICO DE NOTAS
     // ========================================
 
+    function updateMigrationControls() {
+        const disabled = busy || Boolean(edit) || !cloudReady;
+        $('migrateFile').disabled = disabled;
+        $('migrateLocal').disabled = disabled;
+    }
+
     function updateEditorMode() {
+        updateMigrationControls();
         const editing = Boolean(edit);
         $('receiptEditorTitle').textContent = editing ? 'Editar nota' : 'Importar nota de supermercado';
         $('saveReceipt').textContent = editing ? 'Salvar alterações' : 'Confirmar e salvar histórico';
         $('cancelReceiptEdit').hidden = !editing;
         $('receiptCaptureControls').hidden = editing;
         $('receiptParseControls').hidden = editing;
-        $('importReceipts').disabled = editing;
+        $('importReceipts').disabled = editing || cloudMode;
     }
 
     function startEdit(receipt) {
-        if (busy || edit) return;
+        if (busy || edit || (cloudMode && !cloudReady)) return;
         if (!$('cameraPanel').hidden) $('cancelCamera').click();
         edit = { receipt, previousDraft: draft, previousDate: $('receiptDate').value };
         draft = receipt.items.map(item => ({ ...item }));
@@ -527,6 +541,7 @@ import { bindCapture } from './receipt-capture.js';
         renderDraft();
         renderHistoryList();
         status('Revise a data e os itens da nota.');
+        $('refreshReceipts').disabled = true;
         $('receiptDate').focus();
     }
 
@@ -534,6 +549,7 @@ import { bindCapture } from './receipt-capture.js';
         draft = edit.previousDraft;
         $('receiptDate').value = edit.previousDate;
         edit = null;
+        $('refreshReceipts').disabled = !cloudMode;
         updateEditorMode();
     }
 
@@ -653,6 +669,10 @@ import { bindCapture } from './receipt-capture.js';
 
     function setBusy(value) {
         busy = value;
+        $('receiptSource').disabled = value;
+        $('refreshReceipts').disabled = value || Boolean(edit) || !cloudMode;
+        $('signOut').disabled = value;
+        updateMigrationControls();
 
         $('parseReceipt').disabled = value;
         $('saveReceipt').disabled = value;
@@ -672,7 +692,7 @@ import { bindCapture } from './receipt-capture.js';
 
         onScan: async image => {
             if (busy) return;
-
+            const context = sourceGeneration;
             setBusy(true);
 
             try {
@@ -681,6 +701,7 @@ import { bindCapture } from './receipt-capture.js';
                     status
                 );
 
+                if (context !== sourceGeneration) return;
                 $('receiptText').value = text.slice(
                     0, 50000
                 );
@@ -688,6 +709,7 @@ import { bindCapture } from './receipt-capture.js';
                 parse();
 
             } catch (error) {
+                if (context !== sourceGeneration) return;
                 console.error('[OCR]', error);
 
                 status(
@@ -696,7 +718,7 @@ import { bindCapture } from './receipt-capture.js';
                 );
 
             } finally {
-                setBusy(false);
+                if (context === sourceGeneration) setBusy(false);
             }
         }
     });
@@ -707,6 +729,12 @@ import { bindCapture } from './receipt-capture.js';
 
     async function saveReceipt() {
         if (busy) return;
+        if (cloudMode && !cloudReady) {
+            status('Atualize as notas da conta antes de salvar.');
+            return;
+        }
+        const context = sourceGeneration;
+        const savingToAccount = cloudMode;
 
         const date = $('receiptDate').value;
 
@@ -739,6 +767,7 @@ import { bindCapture } from './receipt-capture.js';
         }));
 
         const original = edit?.receipt;
+        newReceiptId ??= crypto.randomUUID();
         const duplicate = receipts.some(receipt =>
             receipt !== original &&
             signature(receipt.date, receipt.items) ===
@@ -766,18 +795,25 @@ import { bindCapture } from './receipt-capture.js';
             const btcPrice = original?.date === date && original.btcPrice != null
                 ? original.btcPrice
                 : await loadQuote(date);
-            const receipt = {
-                ...(original ?? { id: crypto.randomUUID(), createdAt: new Date().toISOString() }),
+            let receipt = {
+                ...(original ?? { id: newReceiptId, createdAt: new Date().toISOString() }),
                 date, items, btcPrice
             };
+            if (context !== sourceGeneration) return;
+            if (savingToAccount) {
+                receipt = await saveAccountReceipt(receipt, session.csrfToken);
+                if (context !== sourceGeneration) return;
+            }
             const next = original
                 ? receipts.map(existing => existing === original ? receipt : existing)
                 : [...receipts, receipt];
 
-            if (!persist(next)) {
+            if (savingToAccount) {
+                receipts = next.map(enrich);
+            } else if (!persist(next)) {
                 return;
             }
-
+            newReceiptId = null;
             saved = true;
 
             if (original) {
@@ -799,7 +835,7 @@ import { bindCapture } from './receipt-capture.js';
             }
 
             status(
-                btcPrice
+                savingToAccount ? 'Nota salva na conta.' : btcPrice
                     ? 'Nota salva com valores em sats!'
                     : 'Nota salva em reais. Cotação histórica indisponível.'
             );
@@ -809,7 +845,11 @@ import { bindCapture } from './receipt-capture.js';
             });
 
         } catch (error) {
-            console.error('[Receipt]', error);
+            if (context !== sourceGeneration) return;
+            if (error.status === 401 || error.status === 403) {
+                $('signIn').hidden = false;
+                $('signOut').hidden = true;
+            }
 
             status(
                 saved
@@ -818,7 +858,7 @@ import { bindCapture } from './receipt-capture.js';
             );
 
         } finally {
-            setBusy(false);
+            if (context === sourceGeneration) setBusy(false);
         }
     }
 
@@ -869,7 +909,16 @@ import { bindCapture } from './receipt-capture.js';
         return data;
     }
 
+    function refreshRecoveryControl() {
+        try {
+            $('recoverReceipts').hidden = cloudMode || localStorage.getItem(recoveryKey) === null;
+        } catch {
+            backupNotice('Armazenamento local indisponível.');
+        }
+    }
+
     function replaceLocalHistory(data) {
+        if (cloudMode) return;
         if (busy || edit) {
             backupNotice('Conclua a edição ou leitura em andamento antes de restaurar.');
             return;
@@ -912,11 +961,12 @@ import { bindCapture } from './receipt-capture.js';
     }
 
     async function importReceipts(event) {
-        if (busy) {
+        if (busy || cloudMode) {
             event.target.value = '';
             return;
         }
 
+        const context = sourceGeneration;
         try {
             const file = event.target.files[0];
 
@@ -924,9 +974,13 @@ import { bindCapture } from './receipt-capture.js';
                 throw new Error('Arquivo inválido');
             }
 
-            replaceLocalHistory(readBackup(await file.text()));
+            const raw = await file.text();
+            if (context !== sourceGeneration) return;
+            replaceLocalHistory(readBackup(raw));
+
 
         } catch {
+            if (context !== sourceGeneration) return;
             console.error('[Receipt] Falha ao importar backup de notas.');
 
             backupNotice('Backup de notas inválido.');
@@ -935,6 +989,142 @@ import { bindCapture } from './receipt-capture.js';
             event.target.value = '';
         }
     }
+
+    async function refreshAccountHistory() {
+        if (busy || edit || !cloudMode) return;
+        const context = ++sourceGeneration;
+        cloudReady = false;
+        setBusy(true);
+        $('syncStatus').textContent = 'Buscando notas da conta…';
+        try {
+            const data = await listAccountReceipts();
+            if (context !== sourceGeneration) return;
+            if (!data.every(goodReceipt)) throw new Error('Dados da conta inválidos.');
+            receipts = data.map(enrich);
+            cloudReady = true;
+            newReceiptId = null;
+            renderHistory();
+            $('syncStatus').textContent = 'Novas notas e alterações serão salvas na sua conta.';
+        } catch {
+            if (context === sourceGeneration) {
+                $('syncStatus').textContent = 'Falha ao atualizar a conta. Tente novamente ou confira a sessão.';
+            }
+        } finally {
+            if (context === sourceGeneration) setBusy(false);
+        }
+    }
+
+    async function migrate(file) {
+        if (!cloudMode || !cloudReady || busy || edit) return;
+        const context = sourceGeneration;
+        const notice = $('migrationStatus');
+        const token = session.csrfToken;
+        let confirmed = 0;
+        setBusy(true);
+        try {
+            if (file && file.size > 5e6) throw new Error('Arquivo acima do limite de 5 MB.');
+            const data = readBackup(file ? await file.text() : localStorage.getItem(store) ?? '[]');
+            if (context !== sourceGeneration) return;
+            const ids = new Set(data.map(note => note.id.toLowerCase()));
+            if (ids.size !== data.length) throw new Error('O histórico contém identificadores repetidos.');
+            if (!data.length) {
+                notice.textContent = 'Nenhuma nota para copiar.';
+                return;
+            }
+            if (!confirm('Copiar ' + data.length + ' nota(s) para a conta conectada? O histórico local será preservado.')) return;
+            for (const note of data) {
+                const id = await migrationId(note.id);
+                if (context !== sourceGeneration) return;
+                const saved = await saveAccountReceipt({ ...note, id, version: 0 }, token);
+                if (context !== sourceGeneration) return;
+                const index = receipts.findIndex(existing => existing.id === saved.id);
+                if (index < 0) receipts.push(enrich(saved));
+                else receipts[index] = enrich(saved);
+                confirmed++;
+            }
+            notice.textContent = confirmed + ' nota(s) confirmada(s) na conta. Histórico local preservado.';
+        } catch (error) {
+            if (context !== sourceGeneration) return;
+            const reason = error.status === 409 ? 'Uma nota com o mesmo identificador já tem conteúdo diferente na conta.' :
+                'Verifique o arquivo, a conexão e a sessão antes de tentar novamente.';
+            notice.textContent = confirmed + ' nota(s) confirmada(s) nesta tentativa. ' + reason + ' Histórico local preservado.';
+        } finally {
+            if (context === sourceGeneration) {
+                setBusy(false);
+                renderHistory();
+            }
+        }
+    }
+
+    async function migrationId(id) {
+        if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return id.toLowerCase();
+        // Older backups can contain non-UUID identifiers. Map them consistently across retries and devices.
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('satindex:legacy:' + id));
+        const bytes = new Uint8Array(digest).slice(0, 16);
+        bytes[6] = (bytes[6] & 15) | 128;
+        bytes[8] = (bytes[8] & 63) | 128;
+        const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
+    }
+
+    $('migrateLocal').onclick = () => migrate(null);
+    $('migrateFile').onchange = event => {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (file) void migrate(file);
+    };
+
+    function useSource(source) {
+        ++sourceGeneration;
+        cloudMode = source === 'account';
+        $('migrationControls').hidden = !cloudMode;
+        $('migrationStatus').textContent = '';
+        backupNotice('');
+        refreshRecoveryControl();
+        cloudReady = false;
+        newReceiptId = null;
+        receipts = [];
+        $('receiptSource').value = source;
+        updateEditorMode();
+        renderHistory();
+        if (cloudMode) {
+            void refreshAccountHistory();
+        } else {
+            loadReceipts();
+            renderHistory();
+            $('syncStatus').textContent = 'Notas salvas neste navegador.';
+            $('refreshReceipts').disabled = true;
+        }
+    }
+
+    function sessionChanged(current) {
+        const nextKey = current?.authenticated && current.syncEnabled
+            ? JSON.stringify(current.identity) : null;
+        $('receiptSourceControls').hidden = !nextKey;
+        if (nextKey === accountKey) return;
+        accountKey = nextKey;
+        if (edit) finishEdit();
+        if (cloudMode) {
+            draft = [];
+            $('receiptText').value = '';
+            capture.clear();
+            renderDraft();
+        }
+        setBusy(false);
+        // Invalida respostas de consultas iniciadas por outra sessão.
+        useSource(nextKey ? 'account' : 'local');
+    }
+
+    $('receiptSource').onchange = () => {
+        if (busy || edit) {
+            $('receiptSource').value = cloudMode ? 'account' : 'local';
+            status('Conclua ou cancele a edição antes de trocar de histórico.');
+            return;
+        }
+        useSource($('receiptSource').value);
+    };
+    $('refreshReceipts').onclick = refreshAccountHistory;
+    document.addEventListener('session-changed', event => sessionChanged(event.detail));
 
     // ========================================
     // INICIALIZACAO
@@ -985,11 +1175,7 @@ import { bindCapture } from './receipt-capture.js';
     }
     $('exportReceipts').onclick = exportReceipts;
     $('importReceipts').onchange = importReceipts;
-    try {
-        $('recoverReceipts').hidden = localStorage.getItem(recoveryKey) === null;
-    } catch {
-        backupNotice('Armazenamento local indisponível.');
-    }
+    refreshRecoveryControl();
     $('recoverReceipts').onclick = () => {
         try {
             replaceLocalHistory(readBackup(localStorage.getItem(recoveryKey)));
@@ -1005,6 +1191,7 @@ import { bindCapture } from './receipt-capture.js';
 
     void refreshQuote();
 
+    sessionChanged(session);
     setInterval(totals, 3000);
 
 })();
