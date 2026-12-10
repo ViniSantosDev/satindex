@@ -230,13 +230,8 @@ import { bindCapture } from './receipt-capture.js';
               JSON.stringify(receipts)
           );
 
-          console.log(
-              '[Receipt] Histórico atualizado:',
-              receipts
-          );
-
-      } catch (error) {
-          console.error('[Receipt]', error);
+      } catch {
+          console.error('[Receipt] Falha ao ler notas locais.');
           status('Não foi possível ler notas locais.');
       }
   }
@@ -690,8 +685,6 @@ import { bindCapture } from './receipt-capture.js';
 
             saved = true;
 
-            console.log('[Receipt] Nota salva:', receipt);
-
             draft = [];
 
             $('receiptText').value = '';
@@ -800,8 +793,8 @@ import { bindCapture } from './receipt-capture.js';
                 status('Notas restauradas.');
             }
 
-        } catch (error) {
-            console.error(error);
+        } catch {
+            console.error('[Receipt] Falha ao importar backup de notas.');
 
             status('Backup de notas inválido.');
 
