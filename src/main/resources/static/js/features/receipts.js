@@ -514,7 +514,14 @@ import { bindCapture } from './receipt-capture.js';
     // HISTORICO DE NOTAS
     // ========================================
 
+    function updateMigrationControls() {
+        const disabled = busy || Boolean(edit) || !cloudReady;
+        $('migrateFile').disabled = disabled;
+        $('migrateLocal').disabled = disabled;
+    }
+
     function updateEditorMode() {
+        updateMigrationControls();
         const editing = Boolean(edit);
         $('receiptEditorTitle').textContent = editing ? 'Editar nota' : 'Importar nota de supermercado';
         $('saveReceipt').textContent = editing ? 'Salvar alterações' : 'Confirmar e salvar histórico';
@@ -665,6 +672,7 @@ import { bindCapture } from './receipt-capture.js';
         $('receiptSource').disabled = value;
         $('refreshReceipts').disabled = value || Boolean(edit) || !cloudMode;
         $('signOut').disabled = value;
+        updateMigrationControls();
 
         $('parseReceipt').disabled = value;
         $('saveReceipt').disabled = value;
@@ -1006,9 +1014,71 @@ import { bindCapture } from './receipt-capture.js';
         }
     }
 
+    async function migrate(file) {
+        if (!cloudMode || !cloudReady || busy || edit) return;
+        const context = sourceGeneration;
+        const notice = $('migrationStatus');
+        const token = session.csrfToken;
+        let confirmed = 0;
+        setBusy(true);
+        try {
+            if (file && file.size > 5e6) throw new Error('Arquivo acima do limite de 5 MB.');
+            const data = readBackup(file ? await file.text() : localStorage.getItem(store) ?? '[]');
+            if (context !== sourceGeneration) return;
+            const ids = new Set(data.map(note => note.id.toLowerCase()));
+            if (ids.size !== data.length) throw new Error('O histórico contém identificadores repetidos.');
+            if (!data.length) {
+                notice.textContent = 'Nenhuma nota para copiar.';
+                return;
+            }
+            if (!confirm('Copiar ' + data.length + ' nota(s) para a conta conectada? O histórico local será preservado.')) return;
+            for (const note of data) {
+                const id = await migrationId(note.id);
+                if (context !== sourceGeneration) return;
+                const saved = await saveAccountReceipt({ ...note, id, version: 0 }, token);
+                if (context !== sourceGeneration) return;
+                const index = receipts.findIndex(existing => existing.id === saved.id);
+                if (index < 0) receipts.push(enrich(saved));
+                else receipts[index] = enrich(saved);
+                confirmed++;
+            }
+            notice.textContent = confirmed + ' nota(s) confirmada(s) na conta. Histórico local preservado.';
+        } catch (error) {
+            if (context !== sourceGeneration) return;
+            const reason = error.status === 409 ? 'Uma nota com o mesmo identificador já tem conteúdo diferente na conta.' :
+                'Verifique o arquivo, a conexão e a sessão antes de tentar novamente.';
+            notice.textContent = confirmed + ' nota(s) confirmada(s) nesta tentativa. ' + reason + ' Histórico local preservado.';
+        } finally {
+            if (context === sourceGeneration) {
+                setBusy(false);
+                renderHistory();
+            }
+        }
+    }
+
+    async function migrationId(id) {
+        if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return id.toLowerCase();
+        // Older backups can contain non-UUID identifiers. Map them consistently across retries and devices.
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('satindex:legacy:' + id));
+        const bytes = new Uint8Array(digest).slice(0, 16);
+        bytes[6] = (bytes[6] & 15) | 128;
+        bytes[8] = (bytes[8] & 63) | 128;
+        const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
+    }
+
+    $('migrateLocal').onclick = () => migrate(null);
+    $('migrateFile').onchange = event => {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (file) void migrate(file);
+    };
+
     function useSource(source) {
         ++sourceGeneration;
         cloudMode = source === 'account';
+        $('migrationControls').hidden = !cloudMode;
+        $('migrationStatus').textContent = '';
         backupNotice('');
         refreshRecoveryControl();
         cloudReady = false;
