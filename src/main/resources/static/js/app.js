@@ -7,3 +7,5 @@ import('./features/price-history.js').catch(error => {
   console.error('Falha ao inicializar mercado:', error);
   document.getElementById('status').textContent = 'Falha ao inicializar mercado: ' + error.message;
 });
+
+import('./features/account.js');
