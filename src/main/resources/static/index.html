@@ -70,7 +70,12 @@
 <p id="basketNotice" role="status"></p>
 <div class="scroll"><table><thead><tr><th>Produto</th><th>Quantidade fixa</th><th></th></tr></thead><tbody id="basketRows"></tbody></table></div>
 <div class="fields"><label>Mês-base<input id="basketBase" type="month"></label><label>Mês final<input id="basketEnd" type="month"></label></div>
-<div id="basketResult" role="status"></div></section>
+<div id="basketResult" role="status"></div>
+<details><summary>Quanto trabalho paga essa cesta?</summary>
+<p>Use os meses e a cesta selecionados acima. Os valores da hora líquida ficam apenas nesta página.</p>
+<div class="fields"><label>Hora líquida no mês-base (R$)<input type="number" required min="0.01" step="0.01" id="workOld" autocomplete="off"></label>
+<label>Hora líquida no mês final (R$, opcional)<input type="number" min="0.01" step="0.01" id="workNew" placeholder="Mesma do mês-base" autocomplete="off"></label></div>
+<p role="status" id="workResult"></p></details></section>
 <section id="simular-btc">
   <h2>E se eu tivesse guardado em bitcoin?</h2>
   <p>Escolha uma data passada e informe o preço de hoje para comparar quantas unidades inteiras você conseguiria comprar.</p>
