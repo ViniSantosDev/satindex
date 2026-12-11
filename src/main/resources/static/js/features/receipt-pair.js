@@ -1,5 +1,7 @@
-import { $, money, cell } from '../shared/ui.js';
+import { $, money, cell, pct } from '../shared/ui.js';
 import { comparePair } from '../domain/receipt-pair.js';
+
+import { detectShrinkage } from '../domain/shrinkage.js';
 
 const base = $('pairBase');
 const other = $('pairOther');
@@ -7,7 +9,23 @@ let purchases = [];
 const total = receipt => receipt.items.reduce((sum, item) => sum + item.total, 0);
 const describe = item => item.name + ' (' + item.unit + ')';
 
+const alerts = document.createElement('div');
+$('pairSummary').after(alerts);
+
+function renderShrinkage(first, second) {
+    for (const item of detectShrinkage(first, second)) {
+        const message = document.createElement('p');
+        const size = value => value.toLocaleString('pt-BR', { maximumSignificantDigits: 6 }) + ' ' + item.unit;
+        message.textContent = 'Possível reduflação em ' + item.name + '. A embalagem passou de ' +
+            size(item.from) + ' para ' + size(item.to) + ' (' + pct(item.reduction) + ' menor). ' +
+            'O preço por ' + item.unit + ' subiu ' + pct(item.increase) +
+            '. Confira se é a mesma versão do produto nas duas datas.';
+        alerts.append(message);
+    }
+}
+
 function render() {
+    alerts.replaceChildren();
     const first = purchases[base.selectedIndex];
     const second = purchases[other.selectedIndex];
     const summary = $('pairSummary');
@@ -19,6 +37,7 @@ function render() {
         return;
     }
     const { shared, onlyBase, onlyOther, before, after } = comparePair(first, second);
+    renderShrinkage(first, second);
     const difference = after - before;
     const totals = 'Total das notas: ' + money(total(first)) + ' e ' + money(total(second)) + '. ';
     if (shared.length) {
