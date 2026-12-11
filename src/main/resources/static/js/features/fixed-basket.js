@@ -40,6 +40,7 @@ function render() {
     const to = $('basketEnd').value;
     const out = $('basketResult');
     out.replaceChildren();
+    $('workResult').textContent = 'Selecione uma cesta com preços nos dois meses.';
     if (!products.length || !from || !to || from >= to) {
         out.textContent = products.length ? 'Selecione um mês final posterior ao mês-base.' : 'Adicione produtos das suas notas para comparar.';
         return;
@@ -54,6 +55,7 @@ function render() {
     if (result.missing.length) line('Sem preço comparável: ' + result.missing.join('; '));
     if (result.covered) {
         const [a, b] = result.brl;
+        showWorkHours(a, b, result.covered, products.length);
         const label = result.covered === products.length ? 'Cesta em reais' : 'Subtotal dos produtos comparáveis';
         line(label + ': ' + money(a) + ' → ' + money(b) + ' (' + pct(change(a,b)) + ')');
         line('Custo em sats dos produtos comparáveis: ' + result.sats.map(fmt).join(' → '));
@@ -93,3 +95,24 @@ export function updateBasket(receipts) {
     if (!$('basketEnd').value && months.length > 1) $('basketEnd').value = months.at(-1);
     render();
 }
+
+function showWorkHours(before, after, covered, count) {
+    const first = $('workOld');
+    const last = $('workNew');
+    const result = $('workResult');
+    if (!first.validity.valid || !last.validity.valid) {
+        result.textContent = 'Informe um valor positivo para a hora líquida.';
+        return;
+    }
+    const oldMinutes = Math.round(before / first.valueAsNumber * 60);
+    const newMinutes = Math.round(after / (last.value === '' ? first.valueAsNumber : last.valueAsNumber) * 60);
+    const duration = minutes => Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
+    const delta = newMinutes - oldMinutes;
+    const change = delta === 0 ? 'O tempo de trabalho é igual.' :
+        'Você precisa de ' + duration(Math.abs(delta)) + (delta > 0 ? ' a mais.' : ' a menos.');
+    result.textContent = 'Para os ' + covered + ' de ' + count + ' produtos com preços nos dois meses, o custo em trabalho passou de ' +
+        duration(oldMinutes) + ' para ' + duration(newMinutes) + '. ' + change;
+}
+
+$('workOld').addEventListener('input', render);
+$('workNew').addEventListener('input', render);
