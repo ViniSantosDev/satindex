@@ -1,4 +1,4 @@
-const units = {
+export const units = {
     kg: ['kg', 1],
     g: ['kg', 0.001],
     L: ['L', 1],
