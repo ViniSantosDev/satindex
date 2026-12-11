@@ -57,3 +57,4 @@ form.addEventListener('submit', async event => {
         if (current === request) result.textContent = 'Cotação indisponível. Tente outra data ou consulte novamente mais tarde.';
     }
 });
+import './windows.js';
