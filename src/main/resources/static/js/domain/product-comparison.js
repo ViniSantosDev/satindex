@@ -20,9 +20,12 @@ export function groupReceiptItems(receipt) {
         const [unit, factor] = measured ? units[item.unit] : ['embalagem', 1];
         const name = (measured && item.product?.trim()) || item.name;
         const key = JSON.stringify([name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR'), unit]);
-        const entry = purchase.get(key) ?? { name, unit, total: 0, quantity: 0 };
+        const size = measured ? item.packSize * factor : null;
+        const entry = purchase.get(key) ?? { name, unit, total: 0, quantity: 0, size };
+        // A purchase mixing different sizes has no single package size to compare.
+        if (entry.size !== size) entry.size = null;
         entry.total += item.total;
-        entry.quantity += item.qty * (measured ? item.packSize * factor : 1);
+        entry.quantity += item.qty * (size ?? 1);
         purchase.set(key, entry);
     }
     return purchase;
