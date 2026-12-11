@@ -87,6 +87,11 @@
     <button>Simular</button>
   </form>
   <p id="savingsResult" role="status"></p>
+  <details id="windowExplorer"><summary>Em quais períodos o bitcoin comprou mais?</summary>
+    <p>Use o valor guardado, o produto e o preço de hoje informados acima. Cada janela usa esse preço fixo e duas cotações de BTC separadas pelo prazo exato. Janelas podem se sobrepor.</p>
+    <label>Prazo<select id="windowDays"><option value="30">30 dias</option><option value="90" selected>90 dias</option><option value="180">180 dias</option><option value="365">365 dias</option></select></label>
+    <p id="windowResult" role="status"></p><div id="windowExtremes"></div>
+  </details>
   <small>Simulação com reais sem rendimento e bitcoin sem taxas ou impostos. O preço do produto é informado por você.</small>
 </section>
 <section id="entender-inflacao">
