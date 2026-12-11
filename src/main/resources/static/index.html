@@ -7,6 +7,7 @@
     <a href="#registrar-compra">Registrar compra</a>
     <a href="#minhas-notas">Minhas notas</a>
     <a href="#comparar-precos">Comparar preços</a>
+    <a href="#simular-btc">Simular compra com bitcoin</a>
     <a href="#entender-inflacao">Entender a inflação</a>
   </nav>
   <div id="account" hidden>
@@ -70,6 +71,19 @@
 <div class="scroll"><table><thead><tr><th>Produto</th><th>Quantidade fixa</th><th></th></tr></thead><tbody id="basketRows"></tbody></table></div>
 <div class="fields"><label>Mês-base<input id="basketBase" type="month"></label><label>Mês final<input id="basketEnd" type="month"></label></div>
 <div id="basketResult" role="status"></div></section>
+<section id="simular-btc">
+  <h2>E se eu tivesse guardado em bitcoin?</h2>
+  <p>Escolha uma data passada e informe o preço de hoje para comparar quantas unidades inteiras você conseguiria comprar.</p>
+  <form class="fields" id="savingsForm">
+    <label>Valor guardado (R$)<input id="savingsAmount" type="number" min="0.01" max="100000000" step="0.01" required value="1000"></label>
+    <label>Data inicial<input id="savingsDate" type="date" required></label>
+    <label>Produto<input id="savingsProduct" maxlength="80" required value="Cesta de mercado"></label>
+    <label>Preço de hoje (R$)<input id="savingsPrice" type="number" min="0.01" max="100000000" step="0.01" required placeholder="Ex.: 500"></label>
+    <button>Simular</button>
+  </form>
+  <p id="savingsResult" role="status"></p>
+  <small>Simulação com reais sem rendimento e bitcoin sem taxas ou impostos. O preço do produto é informado por você.</small>
+</section>
 <section id="entender-inflacao">
   <h2>Entender a inflação</h2>
   <p>Imagine que a mesma lista de mercado passou de R$ 100 para R$ 110. Com a mesma nota de R$ 100, agora falta dinheiro para levar tudo.</p>

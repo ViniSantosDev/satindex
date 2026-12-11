@@ -22,3 +22,4 @@ drawer.addEventListener('click', event => {
 });
 
 import './features/education.js';
+import './features/savings.js';
