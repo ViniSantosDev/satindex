@@ -4,6 +4,7 @@
 <dialog id="sideNav" aria-labelledby="navTitle">
   <div class="drawer-heading"><h2 id="navTitle">Menu</h2><button id="closeNav" aria-label="Fechar menu" autofocus>✕</button></div>
   <nav aria-label="Navegação principal">
+    <a href="#modo-mercado">Modo Mercado</a>
     <a href="#registrar-compra">Registrar compra</a>
     <a href="#minhas-notas">Minhas notas</a>
     <a href="#comparar-precos">Comparar preços</a>
@@ -37,6 +38,20 @@
   </aside>
 </div>
 <section id="registrar-compra"><h2 id="receiptEditorTitle">Importar nota de supermercado</h2><div id="receiptCaptureControls"><p class="muted">OCR local em português. A foto não é enviada ao servidor. Confira os itens antes de salvar.</p><p class="muted">O SatIndex nunca pede seed, chave privada, conexão de carteira ou envio de backup ao suporte. <a href="/ajuda.html" target="_blank" rel="noopener">Ajuda com a nota (abre em outra aba)</a>.</p><div class="fields"><button type="button" id="openCamera">Abrir câmera</button><label>Enviar imagem<input id="receiptPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label></div><div id="cameraPanel" hidden><video id="cameraVideo" autoplay playsinline muted aria-label="Prévia da câmera"></video><div class="fields"><button type="button" id="takePhoto" disabled>Capturar foto</button><button type="button" id="cancelCamera">Cancelar câmera</button></div></div><div id="photoPanel" hidden><img id="photoPreview" alt="Prévia da nota fiscal"><div class="fields"><button type="button" id="scanReceipt" disabled>Ler foto</button><button type="button" id="retakePhoto">Tirar outra foto</button><button type="button" id="discardPhoto">Descartar foto</button></div></div></div><label>Data da compra<input id="receiptDate" type="date"></label><p id="receiptStatus" role="status">Inicializando módulo de notas…</p><div id="receiptParseControls"><label>Texto extraído (ou cole o texto da nota)<textarea id="receiptText" rows="5" maxlength="50000"></textarea></label><button id="parseReceipt">Identificar itens</button></div> <div class="scroll"><table><thead><tr><th>Produto / embalagem</th><th>Qtd.</th><th>Total líquido R$</th><th>Preço unitário</th><th>Sats / unidade</th><th>Dados para comparação</th><th></th></tr></thead><tbody id="receiptRows"></tbody></table></div><button id="addReceiptRow">Adicionar linha</button><p id="receiptTotal"></p><button id="saveReceipt">Confirmar e salvar histórico</button> <button type="button" id="cancelReceiptEdit" hidden>Cancelar edição</button><p class="muted">Use o mesmo nome e embalagem para comparar compras. Descontos devem estar incluídos no total líquido.</p></section>
+<section id="modo-mercado"><h2>Modo Mercado</h2>
+  <p>Compare a etiqueta com a última compra do mesmo produto ou com outra embalagem da prateleira.</p>
+  <label>Referência<select id="shelfReference"><option value="">Outra embalagem da prateleira</option></select></label>
+  <div class="fields" id="manualShelf">
+    <label>Preço de referência (R$)<input id="refPrice" type="number" min="0.01" step="0.01" required></label>
+    <label>Conteúdo de referência<input id="refSize" type="number" min="0.001" step="any" required></label>
+    <label>Unidade da referência<select id="refUnit"></select></label>
+  </div>
+  <h3>Oferta</h3><div class="fields">
+    <label>Preço da etiqueta (R$)<input id="offerPrice" type="number" min="0.01" step="0.01" required></label>
+    <label>Conteúdo por embalagem<input id="offerSize" type="number" min="0.001" step="any" required></label>
+    <label>Unidade da oferta<select id="offerUnit"></select></label></div>
+  <p role="status" id="offerResult"></p>
+</section>
 <section id="minhas-notas"><h2>Minhas notas</h2>
 <div class="fields">
   <label>Buscar produto<input id="receiptSearch" type="search"></label>
